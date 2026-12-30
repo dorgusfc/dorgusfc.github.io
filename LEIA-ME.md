@@ -25,7 +25,7 @@ Abra `index.html` com dois cliques.
 ## Atualizar sozinho
 Teste primeiro `atualizar.bat` (só atualiza os arquivos deste computador) e depois `atualizar.bat --publicar` (também envia os dados ao site). Confira `atualizar.log`: o código 0 indica sucesso.
 
-Quando os dois testes passarem, `agendar.bat` cria ou substitui a tarefa Dorgus FC, que busca e publica a cada 2 horas, com o computador ligado e você logado. A publicação só funciona com a pasta na branch `main` e envia apenas os dois arquivos de `dados/`. A tarefa roda escondida e, se o navegador for necessário, a janela dele abre fora da tela. Para saber se deu certo, veja o `atualizar.log`.
+Quando os dois testes passarem, `agendar.bat` cria ou substitui a tarefa Dorgus FC, que busca e publica a cada 5 horas, com o computador ligado e você logado. Atenção: a EA só entrega as 10 últimas partidas de cada tipo; se jogarem mais que isso entre duas buscas, as mais antigas ficam fora do histórico. A publicação só funciona com a pasta na branch `main` e envia apenas os dois arquivos de `dados/`. A tarefa roda escondida e, se o navegador for necessário, a janela dele abre fora da tela. Para saber se deu certo, veja o `atualizar.log`.
 
 Para desligar: `schtasks /Delete /TN "Dorgus FC"`
 

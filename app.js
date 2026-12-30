@@ -109,9 +109,25 @@ const TAXA = ['vit', 'passes', 'final'];
 let campo = 'gols';
 const valor = (j, k) => k === 'nota' ? virgula(j[k]) : j[k] + (TAXA.includes(k) ? '%' : '');
 $('metricas').innerHTML = Object.entries(CAMPOS).map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
+// Os comentários mudam de rodada a cada 5 horas, contadas pelo horário da última busca.
+const RODADA = Math.floor(D.atualizado / (5 * 60 * 60));
 function comentario(j) {
-  const texto = CONTEUDO.comentarios[j.nome];
-  return texto ? `<blockquote>${esc(texto.replace(/\{(\w+)\}/g, (tudo, k) => k in CAMPOS ? valor(j, k) : tudo))}</blockquote>` : '';
+  // Entram a frase fixa do jogador e as dos números em que ele é o primeiro ou o último do elenco.
+  const frases = [CONTEUDO.comentarios[j.nome]];
+  for (const k of Object.keys(CONTEUDO.lider)) {
+    // Média e porcentagem só valem a partir de 10 jogos, como no ranking.
+    const media = k === 'nota' || TAXA.includes(k);
+    if (media && j.jogos < 10) continue;
+    const numeros = ELENCO.filter(x => !media || x.jogos >= 10).map(x => x[k]);
+    const maior = Math.max(...numeros), menor = Math.min(...numeros);
+    if (maior === menor) continue;
+    if (j[k] === maior) frases.push(CONTEUDO.lider[k].replace('{v}', valor(j, k)));
+    if (j[k] === menor) frases.push(CONTEUDO.lanterna[k].replace('{v}', valor(j, k)));
+  }
+  const validas = frases.filter(Boolean);
+  if (!validas.length) return '';
+  const texto = validas[RODADA % validas.length].replace(/\{(\w+)\}/g, (tudo, k) => k in CAMPOS ? valor(j, k) : tudo);
+  return `<blockquote>${esc(texto)}</blockquote>`;
 }
 function recentes(nome) {
   const notas = P.flatMap(p => p.jog.filter(j => j[0] === nome).map(j => [j[1], p])).slice(0, 8).reverse();
@@ -165,11 +181,11 @@ if (ELENCO.length >= 2) {
     $('zoeira').textContent = zoeira();
   }
 
-  // A frase depende só da dupla (a ordem não importa) e sempre usa um número em que os dois diferem.
+  // A frase depende da dupla (a ordem não importa) e da rodada, sempre com um número em que os dois diferem.
   function zoeira() {
     const [i, j] = [Number(primeiro.value), Number(segundo.value)].sort((x, y) => x - y);
     const diferentes = Object.keys(CONTEUDO.duelos).filter(k => k in CAMPOS && ELENCO[i][k] !== ELENCO[j][k]);
-    const k = diferentes[(i + j + i * j) % diferentes.length] || 'empate';
+    const k = diferentes[(i + j + i * j + RODADA) % diferentes.length] || 'empate';
     const [melhor, pior] = k !== 'empate' && ELENCO[j][k] > ELENCO[i][k] ? [ELENCO[j], ELENCO[i]] : [ELENCO[i], ELENCO[j]];
     const troca = { melhor: melhor.nome, pior: pior.nome, v1: k === 'empate' ? '' : valor(melhor, k), v2: k === 'empate' ? '' : valor(pior, k) };
     return CONTEUDO.duelos[k].replace(/\{(\w+)\}/g, (tudo, c) => troca[c] ?? tudo);
