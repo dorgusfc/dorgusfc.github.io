@@ -23,9 +23,9 @@ Abra `index.html` com dois cliques.
 3. No GitHub: Settings > Pages > Deploy from a branch > main > / (root).
 
 ## Atualizar sozinho
-Teste primeiro `atualizar.bat` sem argumentos e confira `atualizar.log`. O código 0 indica sucesso. O script só atualiza os arquivos locais.
+Teste primeiro `atualizar.bat` (só atualiza os arquivos deste computador) e depois `atualizar.bat --publicar` (também envia os dados ao site). Confira `atualizar.log`: o código 0 indica sucesso.
 
-Quando decidir ativar o agendamento, `agendar.bat` cria ou substitui a tarefa Dorgus FC para coletar a cada 2 horas com o computador ligado e a sessão aberta. Não faz commit nem push. Trocar os arquivos não altera o comando de uma tarefa já cadastrada.
+Quando os dois testes passarem, `agendar.bat` cria ou substitui a tarefa Dorgus FC, que busca e publica a cada 2 horas, com o computador ligado e você logado. A publicação só funciona com a pasta na branch `main` e envia apenas os dois arquivos de `dados/`. Se o navegador for necessário, uma janela abre e fecha sozinha.
 
 Para desligar: `schtasks /Delete /TN "Dorgus FC"`
 
