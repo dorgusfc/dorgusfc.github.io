@@ -57,7 +57,25 @@
 </div></section>
 
 <section class="sec" id="elenco"><div class="w">
-<h2>Elenco</h2><p class="sub">Escolha o número para montar o ranking. Toque em um jogador para ver todos os dados dele.</p>
+<h2>Elenco</h2>
+<section class="podio" aria-labelledby="titulo-podio">
+  <h3 id="titulo-podio">Pódio por nota média</h3>
+  <p class="sub">A partir de 10 jogos. Em caso de empate, mais jogos e depois ordem alfabética.</p>
+  <ol id="podio"></ol>
+</section>
+<section class="comparador" aria-labelledby="titulo-comparador">
+  <h3 id="titulo-comparador">Comparar jogadores</h3>
+  <p id="comparacao-vazia" hidden>O comparador precisa de dois jogadores no elenco.</p>
+  <table id="comparacao" aria-labelledby="titulo-comparador">
+    <thead><tr><th scope="col">Estatística</th>
+      <th scope="col"><label for="jogador-a" class="sr">Primeiro jogador</label><select id="jogador-a"></select></th>
+      <th scope="col"><label for="jogador-b" class="sr">Segundo jogador</label><select id="jogador-b"></select></th>
+    </tr></thead>
+    <tbody id="comparacao-valores"></tbody>
+  </table>
+  <p id="zoeira" role="status"></p>
+</section>
+<h3>Ranking do elenco</h3><p class="sub">Escolha o número para montar o ranking. Toque em um jogador para ver todos os dados dele.</p>
 <label class="busca">Buscar jogador<input id="jogador" type="search" placeholder="Nome ou ID no jogo" aria-controls="rank"></label>
 <div class="chips" id="metricas" role="group" aria-label="Ordenar elenco"></div>
 <p id="encontrados" role="status"></p>

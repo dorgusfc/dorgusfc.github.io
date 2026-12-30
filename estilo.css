@@ -101,6 +101,27 @@ nav a:first-child{padding-left:0}
 #mais{margin-top:22px;background:none}
 @media(max-width:760px){.graf{--g:min(9px,calc(97px/var(--mu)),calc(51px/var(--mc)))}.graf button{grid-template-rows:calc(var(--g)*var(--mu) + 26px) 2px calc(var(--g)*var(--mc) + 26px)}.graf span{font-size:17px}.jogo summary{grid-template-columns:34px 66px 1fr 14px;column-gap:12px}.r,.jogo summary .num{grid-row:span 2}.jogo summary small{grid-column:3}.jogo summary::after{grid-column:4;grid-row:1/span 2}.det{grid-template-columns:1fr}}
 #elenco{background:#f1f2f5;color:var(--tinta)}
+#elenco h3{font:italic 700 clamp(25px,3vw,34px)/1.1 var(--t);margin:0}
+.podio,.comparador{margin:24px 0 36px}
+#podio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+#podio li{display:flex;align-items:center;gap:12px;padding:16px;background:var(--n2);color:white;border-top:4px solid #aab2c5}
+#podio li:first-child{border-color:var(--o)}
+#podio li:nth-child(3){border-color:#ce9568}
+#podio .posto{font:italic 700 24px var(--t);color:var(--p)}
+#podio strong,#podio small{display:block;overflow-wrap:anywhere}
+#podio small{color:var(--p)}
+#podio .num{margin-left:auto;font-size:32px}
+#comparacao{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px}
+#comparacao th,#comparacao td{padding:8px 10px;border-bottom:1px solid #cbd0da}
+#comparacao th:first-child{text-align:left}
+#comparacao td{text-align:center;font-variant-numeric:tabular-nums}
+#comparacao thead{color:white;background:var(--n2)}
+#comparacao select{width:100%;min-height:44px;font:inherit;color:white;background:var(--n2);border:1px solid #8892ac;border-radius:4px}
+#comparacao tbody tr:nth-child(even){background:white}
+#zoeira:not(:empty){margin-top:14px;padding:14px 18px;background:var(--tinta);color:#fff;font:italic 600 23px/1.2 var(--t);overflow-wrap:anywhere}
+@media(max-width:800px){#podio{grid-template-columns:1fr}}
+@media(max-width:480px){#comparacao{font-size:14px}#comparacao th,#comparacao td{padding:6px 2px}#comparacao th:first-child{width:30%}}
+@media(max-width:360px){#comparacao thead th{font-size:12px}#comparacao th:first-child{width:24%}#comparacao select{font-size:12px;padding:0}}
 #elenco .sub{color:#434b60}#elenco :focus-visible{outline-color:#8a5a00}
 #elenco .chips{margin:22px 0 14px}#elenco .chips button{border-color:#b4bac8}#elenco .chips [aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .jog{border-bottom:1px solid #d3d7e0}

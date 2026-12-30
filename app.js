@@ -139,6 +139,48 @@ function ranking() {
 $('metricas').onclick = e => { const b = e.target.closest('button'); if (b) { campo = b.dataset.k; ranking(); } };
 ranking();
 
+/* Pódio e comparação */
+const regularesPorNota = ELENCO.filter(j => j.jogos >= 10)
+  .sort((a, b) => b.nota - a.nota || b.jogos - a.jogos || a.nome.localeCompare(b.nome, 'pt-BR'));
+$('podio').innerHTML = regularesPorNota.slice(0, 3).map((j, i) => `
+  <li><span class="posto">${i + 1}º</span><div><strong>${esc(j.nome)}</strong>
+    <small>${esc(j.pos)} · ${j.jogos} jogos</small></div><b class="num">${valor(j, 'nota')}</b></li>`).join('');
+if (!regularesPorNota.length) $('podio').insertAdjacentHTML('afterend', '<p>Nenhum jogador chegou a dez jogos.</p>');
+
+if (ELENCO.length >= 2) {
+  const primeiro = $('jogador-a'), segundo = $('jogador-b');
+  const opcoes = ELENCO.map((j, i) => `<option value="${i}">${esc(j.nome)}</option>`).join('');
+  primeiro.innerHTML = segundo.innerHTML = opcoes;
+  primeiro.value = ELENCO.indexOf(regularesPorNota[0] || ELENCO[0]);
+  segundo.value = ELENCO.indexOf(regularesPorNota[1] || ELENCO.find(j => j !== ELENCO[primeiro.value]));
+
+  function comparar() {
+    const a = ELENCO[primeiro.value], b = ELENCO[segundo.value];
+    for (const opcao of primeiro.options) opcao.disabled = opcao.value === segundo.value;
+    for (const opcao of segundo.options) opcao.disabled = opcao.value === primeiro.value;
+    const linhas = [['Posição', esc(a.pos), esc(b.pos)], ...Object.entries(CAMPOS)
+      .map(([k, titulo]) => [titulo, valor(a, k), valor(b, k)])];
+    $('comparacao-valores').innerHTML = linhas.map(([titulo, esquerda, direita]) =>
+      `<tr><th scope="row">${titulo}</th><td>${esquerda}</td><td>${direita}</td></tr>`).join('');
+    $('zoeira').textContent = zoeira();
+  }
+
+  // A frase depende só da dupla (a ordem não importa) e sempre usa um número em que os dois diferem.
+  function zoeira() {
+    const [i, j] = [Number(primeiro.value), Number(segundo.value)].sort((x, y) => x - y);
+    const diferentes = Object.keys(CONTEUDO.duelos).filter(k => k in CAMPOS && ELENCO[i][k] !== ELENCO[j][k]);
+    const k = diferentes[(i + j + i * j) % diferentes.length] || 'empate';
+    const [melhor, pior] = k !== 'empate' && ELENCO[j][k] > ELENCO[i][k] ? [ELENCO[j], ELENCO[i]] : [ELENCO[i], ELENCO[j]];
+    const troca = { melhor: melhor.nome, pior: pior.nome, v1: k === 'empate' ? '' : valor(melhor, k), v2: k === 'empate' ? '' : valor(pior, k) };
+    return CONTEUDO.duelos[k].replace(/\{(\w+)\}/g, (tudo, c) => troca[c] ?? tudo);
+  }
+  primeiro.onchange = segundo.onchange = comparar;
+  comparar();
+} else {
+  $('comparacao').hidden = true;
+  $('comparacao-vazia').hidden = false;
+}
+
 /* Lances */
 {
   const youtube = l => (l.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
