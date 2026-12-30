@@ -1,0 +1,96 @@
+const $ = id => document.getElementById(id);
+const D = window.DADOS;
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const virgula = n => n.toFixed(1).replace('.', ',');
+const FUSO = 'America/Sao_Paulo';
+const data = s => new Date(s * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: FUSO });
+const hora = s => new Date(s * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
+const quando = s => `${data(s)} às ${hora(s)}`;
+const res = p => p.gp > p.gc ? 'V' : p.gp < p.gc ? 'D' : 'E';
+const P = D.partidas, T = D.totais, ELENCO = D.elenco;
+
+/* Último jogo */
+{
+  const p = P[0], m = p.jog[0];
+  const feito = m ? [m[2] && plural(m[2], 'gol', 'gols'), m[3] && plural(m[3], 'assistência', 'assistências')].filter(Boolean).join(', ') : '';
+  $('ultimo').innerHTML = `<p>Último jogo, ${p.tipo.toLowerCase()}, ${quando(p.quando)}</p>
+    <div class="duelo"><div><img src="img/brasao.png" alt=""><b>Dorgus FC</b></div><div class="num">${p.gp} × ${p.gc}</div>
+    <div><i aria-hidden="true">${esc([...p.adv][0].toUpperCase())}</i><b>${esc(p.adv)}</b></div></div>
+    ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}`;
+}
+
+/* Campanha e líderes */
+$('quando').textContent = `Atualizado em ${quando(D.atualizado)}.`;
+$('totais').innerHTML = `<div class="ved"><div><b class="num">${T.v}</b><span>vitórias</span></div><div><b class="num">${T.e}</b><span>empates</span></div><div><b class="num">${T.d}</b><span>derrotas</span></div></div>
+  <div class="barra" aria-hidden="true"><i style="flex:${T.v};background:var(--v)"></i><i style="flex:${T.e};background:var(--e)"></i><i style="flex:${T.d};background:var(--d)"></i></div>
+  <dl class="nums">${[['Jogos', T.jogos], ['Gols marcados', T.gp], ['Gols sofridos', T.gc], ['Saldo de gols', (T.gp > T.gc ? '+' : '') + (T.gp - T.gc)], ['Skill rating', T.sr]].map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>`;
+{
+  const maior = (k, lista = ELENCO) => [...lista].sort((a, b) => b[k] - a[k])[0];
+  const regulares = ELENCO.filter(j => j.jogos >= 10);
+  const g = maior('gols'), a = maior('assist'), n = maior('nota', regulares.length ? regulares : ELENCO), c = maior('craque');
+  $('lideres').innerHTML = [[g.gols, g, 'gols, artilheiro'], [a.assist, a, 'assistências, garçom'], [virgula(n.nota), n, 'melhor nota média, com 10 jogos ou mais'], [c.craque, c, 'vezes craque do jogo']]
+    .map(([v, j, t]) => `<li><b class="num">${v}</b><strong>${esc(j.nome)}</strong><span>${t}</span></li>`).join('');
+}
+
+/* Fase atual: últimos 12 jogos */
+{
+  const U = P.slice(0, 12), conta = r => U.filter(p => res(p) === r).length;
+  const v = conta('V');
+  $('fase').textContent = `${plural(v, 'vitória', 'vitórias')} nos últimos ${U.length} jogos`;
+  const gols = U.reduce((s, p) => s + p.gp, 0), sofridos = U.reduce((s, p) => s + p.gc, 0);
+  $('fase2').textContent = `Mais ${plural(conta('E'), 'empate', 'empates')} e ${plural(conta('D'), 'derrota', 'derrotas')}, com ${plural(gols, 'gol feito', 'gols feitos')} e ${plural(sofridos, 'sofrido', 'sofridos')}. Toque em uma coluna para abrir o jogo.`;
+  $('graf').style.setProperty('--mu', Math.max(1, ...U.map(p => p.gp)));
+  $('graf').style.setProperty('--mc', Math.max(1, ...U.map(p => p.gc)));
+  $('graf').innerHTML = U.map((p, i) => `<button type="button" class="${res(p)}" data-i="${i}" aria-label="Dorgus ${p.gp} a ${p.gc} ${esc(p.adv)}, abrir jogo"><span>${p.gp}<i style="height:calc(var(--g)*${p.gp})"></i></span><hr><span><i style="height:calc(var(--g)*${p.gc})"></i>${p.gc}</span></button>`).reverse().join('');
+}
+
+/* Lista de jogos */
+const NOMES = ['Finalizações', 'Passes certos', 'Precisão de passe', 'Desarmes'];
+$('lista').innerHTML = P.map((p, i) => `<details class="jogo" id="jogo-${i}" data-t="${p.tipo}"><summary><span class="r ${res(p)}">${res(p)}</span><span class="num">${p.gp} × ${p.gc}</span><b>${esc(p.adv)}</b><small>${p.tipo}, ${quando(p.quando)}</small></summary>
+  <div class="det"><div class="comp"><p class="cab"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p>${p.stats.map(([a, b], k) => { const s = k === 2 ? '%' : ''; return `<section><p><b>${a + s}</b>${NOMES[k]}<b>${b + s}</b></p><div><i style="flex:${a}"></i><i style="flex:${b}"></i></div></section>`; }).join('')}</div>
+  <ul class="atu">${p.jog.map(([n, r, g, a, c]) => `<li><span class="num">${virgula(r)}</span><span><b>${esc(n)}</b><small>${[g && plural(g, 'gol', 'gols'), a && plural(a, 'assistência', 'assistências'), c && 'craque do jogo'].filter(Boolean).join(', ') || 'Sem gol ou assistência'}</small></span></li>`).join('')}</ul></div></details>`).join('');
+let tipo = '', limite = 6;
+$('filtros').innerHTML = ['', ...new Set(P.map(p => p.tipo))].map(t => `<button type="button" data-t="${t}">${t || 'Todos'} (${t ? P.filter(p => p.tipo === t).length : P.length})</button>`).join('');
+function lista() {
+  let n = 0;
+  for (const d of $('lista').children) {
+    const serve = !tipo || d.dataset.t === tipo;
+    d.hidden = !serve || n >= limite;
+    if (serve) n++;
+  }
+  for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.t === tipo);
+  $('mais').hidden = n <= limite;
+  $('mais').textContent = `Ver mais ${Math.min(12, n - limite)}`;
+}
+$('filtros').onclick = e => { const b = e.target.closest('button'); if (b) { tipo = b.dataset.t; limite = 6; lista(); } };
+$('mais').onclick = () => { limite += 12; lista(); };
+$('graf').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  tipo = ''; limite = Math.max(limite, 12); lista();
+  const d = $('jogo-' + b.dataset.i);
+  d.open = true; d.scrollIntoView(); d.firstElementChild.focus({ preventScroll: true });
+};
+lista();
+
+/* Elenco */
+const CAMPOS = { gols: 'Gols', assist: 'Assistências', nota: 'Nota', craque: 'Craque do jogo', jogos: 'Jogos', vit: 'Vitórias', passes: 'Passes certos', final: 'Finalizações certas', desarmes: 'Desarmes', geral: 'Geral' };
+const TAXA = ['vit', 'passes', 'final'];
+let campo = 'gols';
+const valor = (j, k) => k === 'nota' ? virgula(j[k]) : j[k] + (TAXA.includes(k) ? '%' : '');
+$('metricas').innerHTML = Object.entries(CAMPOS).map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
+function recentes(nome) {
+  const notas = P.flatMap(p => p.jog.filter(j => j[0] === nome).map(j => [j[1], p])).slice(0, 8).reverse();
+  return notas.length ? `<div class="rec"><p>Notas nos últimos ${plural(notas.length, 'jogo registrado', 'jogos registrados')}, a mais recente à direita</p><ol>${notas.map(([n, p]) => `<li class="num ${n >= 8 ? 'bom' : n < 6.5 ? 'ruim' : ''}" title="${esc(p.adv)}, ${data(p.quando)}">${virgula(n)}</li>`).join('')}</ol></div>` : '';
+}
+function ranking() {
+  const media = campo === 'nota' || TAXA.includes(campo), pouco = j => media && j.jogos < 10;
+  const topo = Math.max(...ELENCO.map(j => j[campo])) || 1;
+  $('rank').innerHTML = [...ELENCO].sort((a, b) => pouco(a) - pouco(b) || b[campo] - a[campo]).map(j => `<details class="jog"><summary><span><strong>${esc(j.nome)}</strong><small>${j.pos}${pouco(j) ? `, só ${plural(j.jogos, 'jogo', 'jogos')}` : ''}</small></span><span class="bar"><i style="width:${j[campo] / topo * 97}%;${pouco(j) ? 'opacity:.3' : ''}"></i></span><span class="num">${valor(j, campo)}</span></summary>
+    <dl>${Object.entries(CAMPOS).map(([k, t]) => `<div><dt>${t}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl>${recentes(j.nome)}</details>`).join('');
+  $('aviso').textContent = media ? 'Quem tem menos de 10 jogos fica no fim da lista.' : '';
+  for (const b of $('metricas').children) b.setAttribute('aria-pressed', b.dataset.k === campo);
+}
+$('metricas').onclick = e => { const b = e.target.closest('button'); if (b) { campo = b.dataset.k; ranking(); } };
+ranking();
