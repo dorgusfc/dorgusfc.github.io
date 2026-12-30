@@ -163,13 +163,56 @@ def salvar(dados):
 
 
 def publicar():
-    def git(*a):
-        return subprocess.run(["git", *a], cwd=PASTA, check=True)
+    arquivos = ("dados/clube.json", "dados/clube.js")
+    msg_dados, msg_juncao = "Atualiza dados do clube", "Junta o GitHub aos dados do clube"
 
-    git("add", "dados/clube.json", "dados/clube.js")
-    if subprocess.run(["git", "diff", "--cached", "--quiet", "--", "dados"], cwd=PASTA).returncode:
-        git("commit", "-m", "Atualiza dados do clube", "--", "dados")
-    git("push")
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=PASTA).returncode
+
+    def ler(*a):
+        r = subprocess.run(["git", *a], cwd=PASTA, capture_output=True, encoding="utf-8", errors="replace")
+        return r.returncode, r.stdout.strip()
+
+    def parar(motivo):
+        sys.exit(f"Nao publiquei: {motivo} Os dados estao salvos neste computador.")
+
+    branch = ler("branch", "--show-current")[1]
+    if branch != "main":
+        parar(f"a pasta esta na branch '{branch}', e nao na main.")
+    if ler("rev-parse", "-q", "--verify", "MERGE_HEAD")[0] == 0:
+        parar("ha uma juncao (merge) do Git pela metade.")
+    if git("fetch", "origin", "main"):
+        parar("nao consegui falar com o GitHub.")
+
+    # git push envia todos os commits pendentes. So passam os que este script criou:
+    # os de dados e, depois de um envio que falhou, a juncao feita por ele.
+    codigo, pendentes = ler("rev-list", "origin/main..HEAD")
+    if codigo:
+        parar("nao consegui comparar com o GitHub.")
+    for c in pendentes.split():
+        pais, assunto = ler("show", "-s", "--format=%P%n%s", c)[1].split("\n", 1)
+        juncao = len(pais.split()) > 1
+        # --cc lista, numa juncao, so o que foi mudado a mao alem das duas partes.
+        mudou = ler("diff-tree", "--no-commit-id", "--name-only", "-r", "--cc", c)[1].splitlines()
+        if juncao:
+            permitido = assunto == msg_juncao and not mudou
+        else:
+            permitido = assunto == msg_dados and set(mudou) <= set(arquivos)
+        if not permitido:
+            parar(f"o commit {c[:7]} ainda nao foi enviado e nao e uma atualizacao automatica.")
+
+    if git("add", *arquivos):
+        parar("o Git nao conseguiu separar os dados.")
+    if git("diff", "--cached", "--quiet", "--", *arquivos):
+        if git("commit", "-m", msg_dados, "--", *arquivos):
+            parar("o commit falhou. Confira se o Git tem nome e e-mail configurados.")
+
+    # Junta o que ha de novo no GitHub. Sem rebase nem force: o historico nao muda.
+    if git("merge", "--ff", "-m", msg_juncao, "origin/main"):
+        ler("merge", "--abort")  # se houve conflito, volta ao que era
+        parar("nao consegui juntar com o que esta no GitHub.")
+    if git("push", "origin", "main"):
+        parar("o envio ao GitHub falhou. Tento de novo na proxima vez.")
 
 
 def main():
