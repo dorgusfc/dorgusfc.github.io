@@ -24,6 +24,11 @@ const resultado = { V: 'Vitória', E: 'Empate', D: 'Derrota' };
 
 /* Campanha e líderes */
 $('quando').textContent = `Atualizado em ${quando(D.atualizado)}.`;
+// Cada busca bem-sucedida renova D.atualizado: mais de um dia parado indica que a atualização falhou.
+if (Date.now() / 1000 - D.atualizado > 24 * 60 * 60) {
+  $('antigo').textContent = `Dados desatualizados: a última busca na EA foi em ${quando(D.atualizado)}. Pode haver jogos mais novos.`;
+  $('antigo').hidden = false;
+}
 const mediaGols = gols => T.jogos ? (gols / T.jogos).toFixed(2).replace('.', ',') : '—';
 const aproveitamento = T.jogos ? virgula(100 * (3 * T.v + T.e) / (3 * T.jogos)) + '%' : '—';
 $('totais').innerHTML = `<div class="ved"><div><b class="num">${T.v}</b><span>vitórias</span></div><div><b class="num">${T.e}</b><span>empates</span></div><div><b class="num">${T.d}</b><span>derrotas</span></div></div>
