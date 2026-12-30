@@ -45,7 +45,8 @@ def buscar_navegador():
         erro = None
         for canal in ("msedge", "chrome"):
             try:
-                nav = p.chromium.launch(channel=canal, headless=False)
+                # A EA recusa o navegador invisivel; a janela normal abre fora da tela.
+                nav = p.chromium.launch(channel=canal, headless=False, args=["--window-position=-32000,-32000"])
                 break
             except Exception as e:
                 erro = e
