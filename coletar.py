@@ -65,10 +65,19 @@ def buscar():
         return buscar_direto()
     except Exception as e:
         print(f"Busca direta falhou ({e}). Tentando pelo navegador...")
-    try:
-        return buscar_navegador()
-    except ImportError:
-        sys.exit("Instale o Playwright e rode de novo:  python -m pip install playwright")
+    # O navegador as vezes fecha no meio da leitura: vale uma segunda tentativa.
+    for tentativa in (1, 2):
+        try:
+            return buscar_navegador()
+        except ImportError:
+            sys.exit("Instale o Playwright e rode de novo:  python -m pip install playwright")
+        except Exception as e:
+            # So a primeira linha: o resto do erro e detalhe interno do Playwright.
+            motivo = (str(e).splitlines() or [type(e).__name__])[0]
+            if tentativa == 1:
+                print(f"O navegador falhou ({motivo}). Tentando de novo...")
+                time.sleep(5)
+    sys.exit(f"Nao foi possivel buscar os dados ({motivo}). Nada foi alterado.")
 
 
 def converter_partida(m, tipo):
