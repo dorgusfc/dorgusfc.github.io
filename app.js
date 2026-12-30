@@ -50,6 +50,8 @@ const NOMES = ['Finalizações', 'Passes certos', 'Precisão de passe', 'Desarme
 $('lista').innerHTML = P.map((p, i) => `<details class="jogo" id="jogo-${i}" data-t="${p.tipo}"><summary><span class="r ${res(p)}">${res(p)}</span><span class="num">${p.gp} × ${p.gc}</span><b>${esc(p.adv)}</b><small>${p.tipo}, ${quando(p.quando)}</small></summary>
   <div class="det"><div class="comp"><p class="cab"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p>${p.stats.map(([a, b], k) => { const s = k === 2 ? '%' : ''; return `<section><p><b>${a + s}</b>${NOMES[k]}<b>${b + s}</b></p><div><i style="flex:${a}"></i><i style="flex:${b}"></i></div></section>`; }).join('')}</div>
   <ul class="atu">${p.jog.map(([n, r, g, a, c]) => `<li><span class="num">${virgula(r)}</span><span><b>${esc(n)}</b><small>${[g && plural(g, 'gol', 'gols'), a && plural(a, 'assistência', 'assistências'), c && 'craque do jogo'].filter(Boolean).join(', ') || 'Sem gol ou assistência'}</small></span></li>`).join('')}</ul></div></details>`).join('');
+const amistosos = P.filter(p => p.tipo === 'Amistoso').length;
+const cobertura = `${P.length - amistosos} de ${T.jogos} jogos oficiais e ${plural(amistosos, 'amistoso', 'amistosos')} no histórico.`;
 let tipo = '', limite = 6;
 $('filtros').innerHTML = ['', ...new Set(P.map(p => p.tipo))].map(t => `<button type="button" data-t="${t}">${t || 'Todos'} (${t ? P.filter(p => p.tipo === t).length : P.length})</button>`).join('');
 function lista() {
@@ -60,6 +62,7 @@ function lista() {
     if (serve) n++;
   }
   for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.t === tipo);
+  $('historico').textContent = `Exibindo ${Math.min(n, limite)} de ${n}. ${cobertura}`;
   $('mais').hidden = n <= limite;
   $('mais').textContent = `Ver mais ${Math.min(12, n - limite)}`;
 }

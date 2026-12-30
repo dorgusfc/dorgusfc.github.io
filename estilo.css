@@ -56,6 +56,7 @@ nav a:first-child{padding-left:0}
 .graf span:last-child i{background:#4a5678}.graf hr{margin:0;border:0;background:var(--p);width:100%}
 .graf button:hover i{filter:brightness(1.2)}
 .leg{color:var(--p);font-size:15px;margin-bottom:30px}
+#historico{margin:14px 0;color:var(--p);border-left:3px solid var(--o);padding-left:12px;line-height:1.4}
 .jogo{border-bottom:1px solid var(--l)}
 .jogo summary{display:grid;grid-template-columns:34px 84px 1fr auto 14px;gap:4px 16px;align-items:center;padding:14px 4px;cursor:pointer;list-style:none}
 .jogo summary::-webkit-details-marker{display:none}.jogo summary:hover{background:var(--n2)}
