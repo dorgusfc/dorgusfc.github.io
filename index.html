@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#instagram">Instagram</a></div></nav>
+<nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#lances">Lances</a><a href="#jogar">Jogar</a></div></nav>
 <header id="topo">
 <img class="hero" src="img/hero.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
 <div class="w abre">
@@ -43,12 +43,33 @@
 <div class="chips" id="metricas" role="group" aria-label="Ordenar elenco"></div><div id="rank"></div><p class="sub" id="aviso"></p>
 </div></section>
 
+<section class="sec" id="lances"><div class="w">
+<h2>Lances da resenha</h2><p class="sub">Golaços, defesas e os vexames que merecem replay.</p>
+<div id="videos"></div>
+</div></section>
+
 <section class="sec" id="instagram"><div class="w">
 <div class="cab2"><div><h2>No Instagram</h2><p class="sub">Contratações, demissões e a resenha do vestiário em @dorgusfc.</p></div><a class="btn on" href="https://www.instagram.com/dorgusfc/">Seguir o clube</a></div>
 <div class="ig"><iframe src="https://www.instagram.com/dorgusfc/embed/" title="Publicações recentes de @dorgusfc" loading="lazy" scrolling="no"></iframe></div>
 </div></section>
+<section class="sec" id="jogar"><div class="w convite">
+<div><h2>Quer jogar no Dorgus?</h2><p>Preencha a ficha e envie pelo WhatsApp. O site não guarda nada: a mensagem vai direto para o clube.</p></div>
+<form id="ficha">
+<label for="f-nome">Nome ou apelido<input id="f-nome" name="Nome" required maxlength="60" autocomplete="nickname"></label>
+<label for="f-id">ID no jogo (PSN, Xbox ou EA)<input id="f-id" name="ID no jogo" required maxlength="40" autocomplete="off"></label>
+<label for="f-plat">Plataforma<select id="f-plat" name="Plataforma" required><option value="">Escolha</option><option>PS5</option><option>Xbox Series</option><option>PC</option></select></label>
+<label for="f-pos">Posição principal<select id="f-pos" name="Posição principal" required><option value="">Escolha</option><option>Goleiro</option><option>Zagueiro</option><option>Lateral</option><option>Volante</option><option>Meia</option><option>Ponta</option><option>Centroavante</option></select></label>
+<label for="f-pos2">Segunda posição<select id="f-pos2" name="Segunda posição"><option value="">Nenhuma</option><option>Goleiro</option><option>Zagueiro</option><option>Lateral</option><option>Volante</option><option>Meia</option><option>Ponta</option><option>Centroavante</option></select></label>
+<label for="f-mic">Usa microfone?<select id="f-mic" name="Microfone" required><option value="">Escolha</option><option>Sim</option><option>Não</option></select></label>
+<label for="f-hora" class="largo">Dias e horários em que joga<input id="f-hora" name="Dias e horários" required maxlength="120" placeholder="Ex.: seg a qui, depois das 21h"></label>
+<label for="f-clipe" class="largo">Link de um lance seu (opcional)<input id="f-clipe" name="Lance" type="url" maxlength="200" placeholder="https://"></label>
+<label for="f-motivo" class="largo">Por que o Dorgus deveria te contratar?<textarea id="f-motivo" name="Por que me contratar" required rows="3" maxlength="400"></textarea></label>
+<button class="btn largo" type="submit">Enviar pelo WhatsApp</button>
+<p class="largo" id="ficha-ok" role="status"></p>
+</form></div></section>
 <footer><div class="w"><p>Estatísticas obtidas dos servidores de Clubs da EA; podem ter atraso ou falhas.</p><p>Página independente do clube, sem afiliação, patrocínio ou aprovação da Electronic Arts.</p><p><a href="https://dorgus.com.br/">dorgus.com.br</a></p></div></footer>
 
 <script src="dados/clube.js"></script>
+<script src="conteudo.js"></script>
 <script src="app.js"></script>
 </body></html>

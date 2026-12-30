@@ -94,3 +94,22 @@ footer{border-top:1px solid var(--l);padding:28px 0 44px;color:var(--p);font-siz
 .ig{--topo:157px;--base:32px;container-type:inline-size;margin-top:24px}
 .ig iframe{display:block;width:100%;max-width:900px;height:calc(min(100cqw,900px)*.6667 + 190px);border:0;clip-path:inset(var(--topo) 0 var(--base));margin:calc(var(--topo)*-1) auto calc(var(--base)*-1)}
 @media(max-width:520px){.ig{--topo:147px;--base:43px}}
+
+.jog blockquote{margin:2px 0 18px;padding:14px 18px;background:var(--tinta);color:#fff;font:italic 600 23px/1.2 var(--t);max-width:44ch;text-wrap:pretty}
+#lances{background:var(--n2)}
+.videos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:26px}
+.videos a{color:var(--b);text-decoration:none;font-weight:600;font-size:18px}.videos small{color:var(--p);font-size:15px}
+.tela{display:grid;place-items:center;width:100%;aspect-ratio:16/9;margin-bottom:10px;border:0;background:var(--n) center/cover}
+.tela i{width:64px;height:64px;background:var(--o);clip-path:polygon(22% 10%,92% 50%,22% 90%)}
+.vazio{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,4vw,48px);align-items:center;margin-top:26px}
+.vazio b{font-size:22px;font-weight:600}.vazio p{color:var(--p);margin-top:6px}
+#jogar{background:var(--o);color:var(--tinta);color-scheme:light}
+#jogar :focus-visible{outline-color:var(--tinta)}
+.convite{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(24px,5vw,72px)}.convite h2+p{margin-top:12px}
+#ficha{display:grid;grid-template-columns:1fr 1fr;gap:16px}.largo{grid-column:1/-1}
+#ficha label{font-weight:600}
+#ficha input,#ficha select,#ficha textarea{display:block;width:100%;min-height:48px;margin-top:5px;padding:10px 12px;border:1px solid #7a4a00;border-radius:4px;background:#fff;color:var(--tinta);font:16px/1.4 Barlow,system-ui,sans-serif}
+#ficha .btn{justify-content:center;min-height:52px;background:var(--tinta);border-color:var(--tinta);color:#fff}#ficha .btn:hover{background:var(--n2)}
+#ficha a{color:var(--tinta);font-weight:600}
+@media(max-width:760px){.videos,.vazio,.convite{grid-template-columns:1fr}.jog blockquote{font-size:20px}}
+@media(max-width:480px){#ficha{grid-template-columns:1fr}}

@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const D = window.DADOS;
+const D = window.DADOS, CONTEUDO = window.CONTEUDO;
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const virgula = n => n.toFixed(1).replace('.', ',');
@@ -80,6 +80,10 @@ const TAXA = ['vit', 'passes', 'final'];
 let campo = 'gols';
 const valor = (j, k) => k === 'nota' ? virgula(j[k]) : j[k] + (TAXA.includes(k) ? '%' : '');
 $('metricas').innerHTML = Object.entries(CAMPOS).map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
+function comentario(j) {
+  const texto = CONTEUDO.comentarios[j.nome];
+  return texto ? `<blockquote>${esc(texto.replace(/\{(\w+)\}/g, (tudo, k) => k in CAMPOS ? valor(j, k) : tudo))}</blockquote>` : '';
+}
 function recentes(nome) {
   const notas = P.flatMap(p => p.jog.filter(j => j[0] === nome).map(j => [j[1], p])).slice(0, 8).reverse();
   return notas.length ? `<div class="rec"><p>Notas nos últimos ${plural(notas.length, 'jogo registrado', 'jogos registrados')}, a mais recente à direita</p><ol>${notas.map(([n, p]) => `<li class="num ${n >= 8 ? 'bom' : n < 6.5 ? 'ruim' : ''}" title="${esc(p.adv)}, ${data(p.quando)}">${virgula(n)}</li>`).join('')}</ol></div>` : '';
@@ -88,9 +92,47 @@ function ranking() {
   const media = campo === 'nota' || TAXA.includes(campo), pouco = j => media && j.jogos < 10;
   const topo = Math.max(...ELENCO.map(j => j[campo])) || 1;
   $('rank').innerHTML = [...ELENCO].sort((a, b) => pouco(a) - pouco(b) || b[campo] - a[campo]).map(j => `<details class="jog"><summary><span><strong>${esc(j.nome)}</strong><small>${j.pos}${pouco(j) ? `, só ${plural(j.jogos, 'jogo', 'jogos')}` : ''}</small></span><span class="bar"><i style="width:${j[campo] / topo * 97}%;${pouco(j) ? 'opacity:.3' : ''}"></i></span><span class="num">${valor(j, campo)}</span></summary>
-    <dl>${Object.entries(CAMPOS).map(([k, t]) => `<div><dt>${t}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl>${recentes(j.nome)}</details>`).join('');
+    ${comentario(j)}<dl>${Object.entries(CAMPOS).map(([k, t]) => `<div><dt>${t}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl>${recentes(j.nome)}</details>`).join('');
   $('aviso').textContent = media ? 'Quem tem menos de 10 jogos fica no fim da lista.' : '';
   for (const b of $('metricas').children) b.setAttribute('aria-pressed', b.dataset.k === campo);
 }
 $('metricas').onclick = e => { const b = e.target.closest('button'); if (b) { campo = b.dataset.k; ranking(); } };
 ranking();
+
+/* Lances */
+{
+  const youtube = l => (l.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
+  const lances = CONTEUDO.lances.filter(l => /^https:\/\//.test(l.link));
+  $('videos').innerHTML = lances.length
+    ? `<ul class="videos">${lances.map(l => {
+        const id = youtube(l.link);
+        return `<li><a href="${esc(l.link)}" target="_blank" rel="noopener"${id ? ` data-yt="${id}"` : ''}><span class="tela"${id ? ` style="background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)"` : ''}><i aria-hidden="true"></i></span><b>${esc(l.titulo)}</b></a><small>${esc(l.jogador || '')}</small></li>`;
+      }).join('')}</ul>`
+    : `<div class="vazio"><span class="tela"><i aria-hidden="true"></i></span><div><b>O primeiro lance entra em breve</b><p>Enquanto isso, a resenha continua no TikTok e no YouTube.</p><div class="redes"><a class="btn" href="https://www.tiktok.com/@dorgusfc">TikTok</a><a class="btn" href="https://www.youtube.com/@dorgusfc">YouTube</a></div></div></div>`;
+  // Vídeo do YouTube toca na própria página; os outros abrem no aplicativo deles.
+  $('videos').onclick = e => {
+    const a = e.target.closest('[data-yt]');
+    if (!a) return;
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.className = 'tela';
+    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1`;
+    f.title = a.textContent;
+    f.allow = 'autoplay; fullscreen';
+    a.querySelector('.tela').replaceWith(f);
+    a.removeAttribute('data-yt');
+  };
+}
+
+/* Ficha de quem quer jogar */
+$('ficha').onsubmit = e => {
+  e.preventDefault();
+  const linhas = [...new FormData(e.target)].filter(([, v]) => v.trim()).map(([k, v]) => `*${k}:* ${v.trim()}`);
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${CONTEUDO.whatsapp}?text=${encodeURIComponent('Quero jogar no Dorgus FC!\n\n' + linhas.join('\n'))}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'toque aqui para abrir';
+  $('ficha-ok').replaceChildren('Mensagem pronta. Falta só enviar no WhatsApp. Se ele não abriu, ', link, '.');
+  link.click();
+};
