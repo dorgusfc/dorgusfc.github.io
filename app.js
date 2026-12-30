@@ -104,10 +104,12 @@ $('forma').onclick = abrirJogo;
 lista();
 
 /* Elenco */
-const CAMPOS = { gols: 'Gols', assist: 'Assistências', nota: 'Nota', craque: 'Craque do jogo', jogos: 'Jogos', vit: 'Vitórias', passes: 'Passes certos', final: 'Finalizações certas', desarmes: 'Desarmes', geral: 'Geral' };
+const CAMPOS = { gols: 'Gols', assist: 'Assistências', mgols: 'Gols por jogo', massist: 'Assistências por jogo', nota:'Nota', craque: 'Craque do jogo', jogos: 'Jogos', vit: 'Vitórias', passes: 'Passes certos', final: 'Finalizações certas', desarmes: 'Desarmes', geral: 'Geral' };
 const TAXA = ['vit', 'passes', 'final'];
 let campo = 'gols';
-const valor = (j, k) => k === 'nota' ? virgula(j[k]) : j[k] + (TAXA.includes(k) ? '%' : '');
+const POR_JOGO = ['mgols', 'massist'];
+for (const j of ELENCO) { j.mgols = j.gols / j.jogos; j.massist = j.assist / j.jogos; }
+const valor = (j, k) => k === 'nota' ? virgula(j[k]) : POR_JOGO.includes(k) ? j[k].toFixed(2).replace('.', ',') : j[k] + (TAXA.includes(k) ? '%' : '');
 $('metricas').innerHTML = Object.entries(CAMPOS).map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
 // Os comentários mudam de rodada a cada 5 horas, contadas pelo horário da última busca.
 const RODADA = Math.floor(D.atualizado / (5 * 60 * 60));
@@ -144,7 +146,7 @@ function buscarJogador() {
 }
 $('jogador').oninput = buscarJogador;
 function ranking() {
-  const media = campo === 'nota' || TAXA.includes(campo), pouco = j => media && j.jogos < 10;
+  const media = campo === 'nota' || TAXA.includes(campo) || POR_JOGO.includes(campo), pouco = j => media && j.jogos < 10;
   const topo = Math.max(...ELENCO.map(j => j[campo])) || 1;
   $('rank').innerHTML = [...ELENCO].sort((a, b) => pouco(a) - pouco(b) || b[campo] - a[campo]).map(j => `<details class="jog"><summary><span><strong>${esc(j.nome)}</strong><small>${j.pos}${pouco(j) ? `, só ${plural(j.jogos, 'jogo', 'jogos')}` : ''}</small></span><span class="bar"><i style="width:${j[campo] / topo * 97}%;${pouco(j) ? 'opacity:.3' : ''}"></i></span><span class="num">${valor(j, campo)}</span></summary>
     ${comentario(j)}<dl>${Object.entries(CAMPOS).map(([k, t]) => `<div><dt>${t}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl>${recentes(j.nome)}</details>`).join('');
