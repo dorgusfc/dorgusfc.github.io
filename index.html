@@ -32,8 +32,13 @@
 </div></section>
 
 <section class="sec" id="jogos"><div class="w">
+<div class="sequencia">
+  <div><strong id="serie"></strong><p id="cobertura"></p></div>
+  <div><ol id="forma"></ol><p>Toque para abrir o jogo.<br>Mais recente à direita. <span id="legenda-amistoso" hidden>* Amistoso</span></p></div>
+</div>
 <h2 id="fase"></h2><p class="sub" id="fase2"></p>
 <div class="graf" id="graf"></div><p class="leg">Do mais antigo para o mais recente. Para cima, gols do Dorgus (verde na vitória, cinza no empate, vermelho na derrota). Para baixo, gols sofridos.</p>
+<label class="busca">Buscar adversário<input id="adversario" type="search" placeholder="Nome do clube" aria-controls="lista"></label>
 <div class="chips" id="filtros" role="group" aria-label="Filtrar jogos"></div>
 <p id="historico" role="status"></p>
 <div id="lista"></div><button class="btn" id="mais" type="button">Ver todos</button>
@@ -41,7 +46,10 @@
 
 <section class="sec" id="elenco"><div class="w">
 <h2>Elenco</h2><p class="sub">Escolha o número para montar o ranking. Toque em um jogador para ver todos os dados dele.</p>
-<div class="chips" id="metricas" role="group" aria-label="Ordenar elenco"></div><div id="rank"></div><p class="sub" id="aviso"></p>
+<label class="busca">Buscar jogador<input id="jogador" type="search" placeholder="Nome ou ID no jogo" aria-controls="rank"></label>
+<div class="chips" id="metricas" role="group" aria-label="Ordenar elenco"></div>
+<p id="encontrados" role="status"></p>
+<div id="rank"></div><p class="sub" id="aviso"></p>
 </div></section>
 
 <section class="sec" id="lances"><div class="w">

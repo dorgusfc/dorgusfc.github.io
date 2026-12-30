@@ -9,22 +9,37 @@ const hora = s => new Date(s * 1000).toLocaleTimeString('pt-BR', { hour: '2-digi
 const quando = s => `${data(s)} às ${hora(s)}`;
 const res = p => p.gp > p.gc ? 'V' : p.gp < p.gc ? 'D' : 'E';
 const P = D.partidas, T = D.totais, ELENCO = D.elenco;
+const normalizar = texto => texto.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const resultado = { V: 'Vitória', E: 'Empate', D: 'Derrota' };
 
 /* Último jogo */
 {
   const p = P[0], m = p.jog[0];
   const feito = m ? [m[2] && plural(m[2], 'gol', 'gols'), m[3] && plural(m[3], 'assistência', 'assistências')].filter(Boolean).join(', ') : '';
-  $('ultimo').innerHTML = `<p>Último jogo, ${p.tipo.toLowerCase()}, ${quando(p.quando)}</p>
-    <div class="duelo"><div><img src="img/brasao.png" alt=""><b>Dorgus FC</b></div><div class="num">${p.gp} × ${p.gc}</div>
+  $('ultimo').innerHTML = `<p>Último jogo · ${esc(p.tipo)} · ${quando(p.quando)}</p>
+    <div class="duelo"><div><img src="img/brasao.png" alt=""><b>Dorgus FC</b></div><div><div class="num">${p.gp} × ${p.gc}</div><strong>${resultado[res(p)]}</strong></div>
     <div><i aria-hidden="true">${esc([...p.adv][0].toUpperCase())}</i><b>${esc(p.adv)}</b></div></div>
     ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}`;
 }
 
 /* Campanha e líderes */
 $('quando').textContent = `Atualizado em ${quando(D.atualizado)}.`;
+const mediaGols = gols => T.jogos ? (gols / T.jogos).toFixed(2).replace('.', ',') : '—';
+const aproveitamento = T.jogos ? virgula(100 * (3 * T.v + T.e) / (3 * T.jogos)) + '%' : '—';
 $('totais').innerHTML = `<div class="ved"><div><b class="num">${T.v}</b><span>vitórias</span></div><div><b class="num">${T.e}</b><span>empates</span></div><div><b class="num">${T.d}</b><span>derrotas</span></div></div>
   <div class="barra" aria-hidden="true"><i style="flex:${T.v};background:var(--v)"></i><i style="flex:${T.e};background:var(--e)"></i><i style="flex:${T.d};background:var(--d)"></i></div>
-  <dl class="nums">${[['Jogos', T.jogos], ['Gols marcados', T.gp], ['Gols sofridos', T.gc], ['Saldo de gols', (T.gp > T.gc ? '+' : '') + (T.gp - T.gc)], ['Skill rating', T.sr]].map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>`;
+  <dl class="nums">${[
+    ['Jogos', T.jogos], ['Aproveitamento', aproveitamento], ['Saldo de gols', (T.gp > T.gc ? '+' : '') + (T.gp - T.gc)], ['Skill rating', T.sr],
+    ['Gols marcados', T.gp], ['Gols sofridos', T.gc], ['Marcados por jogo', mediaGols(T.gp)], ['Sofridos por jogo', mediaGols(T.gc)]
+  ].map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>`;
+const ultimos = P.slice(0, 5);
+$('serie').textContent = `Últimos ${plural(ultimos.length, 'jogo registrado', 'jogos registrados')}`;
+$('forma').innerHTML = ultimos.map((p, i) => {
+  const descricao = esc(`${resultado[res(p)]} · ${p.gp} × ${p.gc} · ${p.adv} · ${p.tipo}`);
+  const marca = p.tipo === 'Amistoso' ? '*' : '';
+  return `<li><button type="button" class="r ${res(p)}" data-i="${i}" title="${descricao}" aria-label="Abrir jogo: ${descricao}">${res(p)}${marca}</button></li>`;
+}).reverse().join('');
+$('legenda-amistoso').hidden = !ultimos.some(p => p.tipo === 'Amistoso');
 {
   const maior = (k, lista = ELENCO) => [...lista].sort((a, b) => b[k] - a[k])[0];
   const regulares = ELENCO.filter(j => j.jogos >= 10);
@@ -37,7 +52,7 @@ $('totais').innerHTML = `<div class="ved"><div><b class="num">${T.v}</b><span>vi
 {
   const U = P.slice(0, 12), conta = r => U.filter(p => res(p) === r).length;
   const v = conta('V');
-  $('fase').textContent = `${plural(v, 'vitória', 'vitórias')} nos últimos ${U.length} jogos`;
+  $('fase').textContent = `${plural(v, 'vitória', 'vitórias')} nos últimos ${U.length} jogos registrados`;
   const gols = U.reduce((s, p) => s + p.gp, 0), sofridos = U.reduce((s, p) => s + p.gc, 0);
   $('fase2').textContent = `Mais ${plural(conta('E'), 'empate', 'empates')} e ${plural(conta('D'), 'derrota', 'derrotas')}, com ${plural(gols, 'gol feito', 'gols feitos')} e ${plural(sofridos, 'sofrido', 'sofridos')}. Toque em uma coluna para abrir o jogo.`;
   $('graf').style.setProperty('--mu', Math.max(1, ...U.map(p => p.gp)));
@@ -52,29 +67,35 @@ $('lista').innerHTML = P.map((p, i) => `<details class="jogo" id="jogo-${i}" dat
   <ul class="atu">${p.jog.map(([n, r, g, a, c]) => `<li><span class="num">${virgula(r)}</span><span><b>${esc(n)}</b><small>${[g && plural(g, 'gol', 'gols'), a && plural(a, 'assistência', 'assistências'), c && 'craque do jogo'].filter(Boolean).join(', ') || 'Sem gol ou assistência'}</small></span></li>`).join('')}</ul></div></details>`).join('');
 const amistosos = P.filter(p => p.tipo === 'Amistoso').length;
 const cobertura = `${P.length - amistosos} de ${T.jogos} jogos oficiais e ${plural(amistosos, 'amistoso', 'amistosos')} no histórico.`;
+$('cobertura').textContent = cobertura;
 let tipo = '', limite = 6;
 $('filtros').innerHTML = ['', ...new Set(P.map(p => p.tipo))].map(t => `<button type="button" data-t="${t}">${t || 'Todos'} (${t ? P.filter(p => p.tipo === t).length : P.length})</button>`).join('');
 function lista() {
   let n = 0;
+  const busca = normalizar($('adversario').value);
   for (const d of $('lista').children) {
-    const serve = !tipo || d.dataset.t === tipo;
+    const serve = (!tipo || d.dataset.t === tipo) && normalizar(d.querySelector('summary b').textContent).includes(busca);
     d.hidden = !serve || n >= limite;
     if (serve) n++;
   }
   for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.t === tipo);
-  $('historico').textContent = `Exibindo ${Math.min(n, limite)} de ${n}. ${cobertura}`;
+  $('historico').textContent = n ? `Exibindo ${Math.min(n, limite)} de ${plural(n, 'jogo', 'jogos')}.` : 'Nenhum jogo encontrado.';
   $('mais').hidden = n <= limite;
   $('mais').textContent = `Ver mais ${Math.min(12, n - limite)}`;
 }
 $('filtros').onclick = e => { const b = e.target.closest('button'); if (b) { tipo = b.dataset.t; limite = 6; lista(); } };
+$('adversario').oninput = () => { limite = 6; lista(); };
 $('mais').onclick = () => { limite += 12; lista(); };
-$('graf').onclick = e => {
+function abrirJogo(e) {
   const b = e.target.closest('button');
   if (!b) return;
+  $('adversario').value = '';
   tipo = ''; limite = Math.max(limite, 12); lista();
   const d = $('jogo-' + b.dataset.i);
   d.open = true; d.scrollIntoView(); d.firstElementChild.focus({ preventScroll: true });
-};
+}
+$('graf').onclick = abrirJogo;
+$('forma').onclick = abrirJogo;
 lista();
 
 /* Elenco */
@@ -91,6 +112,16 @@ function recentes(nome) {
   const notas = P.flatMap(p => p.jog.filter(j => j[0] === nome).map(j => [j[1], p])).slice(0, 8).reverse();
   return notas.length ? `<div class="rec"><p>Notas nos últimos ${plural(notas.length, 'jogo registrado', 'jogos registrados')}, a mais recente à direita</p><ol>${notas.map(([n, p]) => `<li class="num ${n >= 8 ? 'bom' : n < 6.5 ? 'ruim' : ''}" title="${esc(p.adv)}, ${data(p.quando)}">${virgula(n)}</li>`).join('')}</ol></div>` : '';
 }
+function buscarJogador() {
+  const busca = normalizar($('jogador').value);
+  let n = 0;
+  for (const linha of $('rank').children) {
+    linha.hidden = !normalizar(linha.querySelector('strong').textContent).includes(busca);
+    if (!linha.hidden) n++;
+  }
+  $('encontrados').textContent = !busca ? '' : n ? plural(n, 'jogador encontrado', 'jogadores encontrados') : 'Nenhum jogador encontrado.';
+}
+$('jogador').oninput = buscarJogador;
 function ranking() {
   const media = campo === 'nota' || TAXA.includes(campo), pouco = j => media && j.jogos < 10;
   const topo = Math.max(...ELENCO.map(j => j[campo])) || 1;
@@ -98,6 +129,7 @@ function ranking() {
     ${comentario(j)}<dl>${Object.entries(CAMPOS).map(([k, t]) => `<div><dt>${t}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl>${recentes(j.nome)}</details>`).join('');
   $('aviso').textContent = media ? 'Quem tem menos de 10 jogos fica no fim da lista.' : '';
   for (const b of $('metricas').children) b.setAttribute('aria-pressed', b.dataset.k === campo);
+  buscarJogador();
 }
 $('metricas').onclick = e => { const b = e.target.closest('button'); if (b) { campo = b.dataset.k; ranking(); } };
 ranking();
