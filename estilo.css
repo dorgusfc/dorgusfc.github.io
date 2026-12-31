@@ -245,3 +245,10 @@ footer{border-top:1px solid var(--l);padding:28px 0 44px;color:var(--p);font-siz
 #ficha a{color:var(--tinta);font-weight:600}
 @media(max-width:760px){.videos,.vazio,.convite{grid-template-columns:1fr}.jog blockquote{font-size:20px}}
 @media(max-width:480px){#ficha{grid-template-columns:1fr}}
+/* Guarda o lugar do placar enquanto os dados carregam, para a página não pular. */
+#ultimo{min-height:clamp(244px,225px + 3.8vw,277px)}
+.pular{position:absolute;left:8px;top:-60px;z-index:20;padding:10px 16px;background:var(--o);color:var(--tinta);font-weight:600}
+.pular:focus{top:8px}
+main:focus{outline:none}
+/* Em telas muito estreitas as barras ocupam o espaço entre elas, para terem pelo menos 24 px. */
+@media(max-width:360px){.graf{gap:0;margin-inline:-8px}.graf button{padding-inline:3px}}

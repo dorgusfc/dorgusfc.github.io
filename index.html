@@ -22,9 +22,11 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#lances">Lances</a><a href="#jogar">Jogar</a></div></nav>
+<main id="conteudo" tabindex="-1">
 <header id="topo">
-<img class="hero" src="img/banner.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
+<img class="hero" width="1774" height="887" src="img/banner.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
 <p class="w" id="antigo" role="status" hidden></p>
 <div class="w abre">
 <section class="placar" aria-label="Último jogo" id="ultimo"></section>
@@ -117,6 +119,7 @@
 <button class="btn largo" type="submit">Enviar pelo WhatsApp</button>
 <p class="largo" id="ficha-ok" role="status"></p>
 </form></div></section>
+</main>
 <footer><div class="w"><p>Estatísticas obtidas dos servidores de Clubs da EA; podem ter atraso ou falhas.</p><p>Página independente do clube, sem afiliação, patrocínio ou aprovação da Electronic Arts.</p><p><a href="https://dorgusfc.github.io/">dorgusfc.github.io</a></p></div></footer>
 
 <script src="dados/clube.js"></script>
