@@ -16,10 +16,11 @@ const resultado = { V: 'Vitória', E: 'Empate', D: 'Derrota' };
 {
   const p = P[0], m = p.jog[0];
   const feito = m ? [m[2] && plural(m[2], 'gol', 'gols'), m[3] && plural(m[3], 'assistência', 'assistências')].filter(Boolean).join(', ') : '';
-  $('ultimo').innerHTML = `<p>Último jogo · ${esc(p.tipo)} · ${quando(p.quando)}</p>
+  $('ultimo').innerHTML = `<div class="placar-cab"><b>Último jogo</b><span>${esc(p.tipo)} · ${quando(p.quando)}</span></div>
     <div class="duelo"><div><img src="img/brasao.png" alt=""><b>Dorgus FC</b></div><div><div class="num">${p.gp} × ${p.gc}</div><strong>${resultado[res(p)]}</strong></div>
     <div><i aria-hidden="true">${esc([...p.adv][0].toUpperCase())}</i><b>${esc(p.adv)}</b></div></div>
-    ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}`;
+    ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}
+    <button type="button" class="ver-partida" data-i="0">Ver estatísticas da partida <span aria-hidden="true">→</span></button>`;
 }
 
 /* Campanha e líderes */
@@ -101,6 +102,16 @@ function abrirJogo(e) {
 }
 $('graf').onclick = abrirJogo;
 $('forma').onclick = abrirJogo;
+$('ultimo').onclick = abrirJogo;
+// No celular o placar vem antes das redes. Mover o elemento, e não só o visual, mantém a ordem do Tab.
+const celular = matchMedia('(max-width:760px)');
+function ordenarPlacar() {
+  const placar = $('ultimo'), foco = placar.contains(document.activeElement) ? document.activeElement : null;
+  $('apresentacao')[celular.matches ? 'before' : 'after'](placar);
+  foco?.focus({ preventScroll: true });
+}
+celular.addEventListener('change', ordenarPlacar);
+ordenarPlacar();
 lista();
 
 /* Elenco */

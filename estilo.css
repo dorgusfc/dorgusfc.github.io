@@ -69,12 +69,6 @@ nav a:first-child{padding-left:0}
 .busca input{display:block;width:100%;margin-top:6px;padding:10px 14px;font:inherit;font-weight:400;color:inherit;border:1px solid #7582a0;background:var(--n2);border-radius:5px}
 #elenco input{color-scheme:light;background:white}
 #encontrados:not(:empty){margin-block:14px}
-#resenha-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
-#resenha-lista li{padding:18px;background:var(--n2);border-left:3px solid var(--o);overflow-wrap:anywhere}
-#resenha-lista span{display:block;color:var(--o);font-size:14px;font-weight:600;text-transform:uppercase}
-#resenha-lista strong{display:block;font:italic 700 26px/1.1 var(--t);margin:4px 0 8px}
-#resenha-lista p{color:var(--p)}
-@media(max-width:800px){#resenha-lista{grid-template-columns:1fr}}
 .camisa{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin:16px 0 34px;padding:24px;background:var(--n2);color:var(--b);border-top:4px solid var(--o)}
 .camisa img{width:240px;max-width:100%;height:auto;margin-inline:auto}
 .numerao{font-size:clamp(90px,20vw,170px);line-height:1;color:var(--o);margin-inline:auto}
@@ -92,6 +86,39 @@ nav a:first-child{padding-left:0}
 #numeros button{font:inherit;font-weight:600;background:none;border:0;padding:6px 0;color:inherit;cursor:pointer}
 #numeros [aria-sort] button{text-decoration:underline 3px var(--o);text-underline-offset:5px}
 #ir-busca{background:var(--tinta);border-color:var(--tinta)}
+#resenha{background:#f6f3ea;color:var(--n);border-block:5px solid var(--n)}
+#resenha h2{max-width:15ch;font-size:clamp(42px,5vw,72px)}
+#resenha-resumo{color:#425069}
+#resenha-lista{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px 28px;margin-top:26px}
+#resenha-lista li{padding-top:12px;border-top:1px solid #a8a9a9;overflow-wrap:anywhere}
+#resenha-lista li:first-child{padding:20px;background:var(--o);border:0}
+/* O craque ocupa a primeira coluna; as linhas dele dependem de quantos destaques a noite teve. */
+#resenha-lista li:first-child:nth-last-child(n+4){grid-row:span 2}
+#resenha-lista li:first-child:nth-last-child(n+6){grid-row:span 3}
+#resenha-lista li:last-child:nth-child(even){grid-column:span 2}
+#resenha-lista li:only-child{grid-column:1/-1}
+#resenha-lista span,.placar-cab b{display:block;font:italic 700 17px/1.2 var(--t);letter-spacing:.06em;text-transform:uppercase}
+#resenha-lista strong{display:block;font:italic 700 30px/1.05 var(--t);margin:6px 0 8px}
+#resenha-lista li:first-child strong{font-size:clamp(34px,4vw,56px)}
+#resenha-lista p{font:18px/1.45 Georgia,serif}
+.placar{clip-path:none;border-top:4px solid var(--o);padding:16px clamp(14px,3vw,30px)}
+.placar-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #c8cbd3}
+.placar-cab span{font-size:14px}
+.ver-partida{display:block;width:100%;min-height:44px;margin-top:12px;border:0;border-top:1px dashed #9399a5;background:transparent;color:var(--n);font-weight:600}
+.ver-partida span{display:inline-block;color:#835500}
+.ver-partida:focus-visible{outline-color:#835500}
+@media(max-width:760px){
+  #resenha-lista{grid-template-columns:1fr 1fr}
+  #resenha-lista li:first-child:first-child{grid-column:1/-1;grid-row:auto}
+}
+@media(max-width:480px){#resenha-lista{grid-template-columns:1fr}#resenha-lista li:last-child:nth-child(even){grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){
+  .placar .duelo{animation:entrada-placar .38s ease-out}
+  .ver-partida span{transition:transform .18s ease-out}
+  .ver-partida:is(:hover,:focus-visible) span{transform:translateX(4px)}
+  .jogo[open] .det{animation:entrada-placar .2s ease-out}
+}
+@keyframes entrada-placar{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 #destaques{background:var(--o);color:var(--tinta)}
 #destaques :focus-visible{outline-color:var(--tinta)}
 .lid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:26px}
