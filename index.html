@@ -12,9 +12,9 @@
 <meta property="og:url" content="https://dorgusfc.github.io/">
 <meta property="og:title" content="Dorgus FC">
 <meta property="og:description" content="Resultados, elenco e estatísticas do Dorgus FC no modo Clubs do FC 27.">
-<meta property="og:image" content="https://dorgusfc.github.io/img/hero.jpg">
+<meta property="og:image" content="https://dorgusfc.github.io/img/banner.jpg">
 <meta property="og:image:width" content="1774">
-<meta property="og:image:height" content="765">
+<meta property="og:image:height" content="887">
 <meta property="og:image:alt" content="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Página do Dorgus FC, clube de futebol virtual do modo Clubs do FC 27. Mostra campanha, destaques, últimos jogos com estatísticas, ranking do elenco e publicações do Instagram. Visual azul-marinho, branco e dourado, com banner dos jogadores.">
@@ -24,7 +24,7 @@
 <body>
 <nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#lances">Lances</a><a href="#jogar">Jogar</a></div></nav>
 <header id="topo">
-<img class="hero" src="img/hero.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
+<img class="hero" src="img/banner.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
 <p class="w" id="antigo" role="status" hidden></p>
 <div class="w abre">
 <div><h1 class="sr">Dorgus FC</h1><p class="lema">O futebol é virtual. A resenha é real.</p>
@@ -63,6 +63,8 @@
 
 <section class="sec" id="elenco"><div class="w">
 <div class="cab2"><h2>Elenco</h2><button class="btn" id="ir-busca" type="button">Buscar jogador</button></div>
+<div class="chips" id="camisas" role="group" aria-label="Escolher jogador pela camisa"></div>
+<div id="camisa"></div>
 <section class="podio" aria-labelledby="titulo-podio">
   <h3 id="titulo-podio">Pódio por nota média</h3>
   <p class="sub">A partir de 10 jogos. Em caso de empate, mais jogos e depois ordem alfabética.</p>
@@ -85,6 +87,8 @@
 <div class="chips" id="metricas" role="group" aria-label="Ordenar elenco"></div>
 <p id="encontrados" role="status"></p>
 <div id="rank"></div><p class="sub" id="aviso"></p>
+<h3>Números do elenco</h3><p class="sub">Toque no título de uma coluna para ordenar. Arraste para o lado para ver todas.</p>
+<div class="rola" tabindex="0" role="region" aria-label="Tabela com os números do elenco"><table id="numeros"><thead></thead><tbody></tbody></table></div>
 </div></section>
 
 <section class="sec" id="lances"><div class="w">

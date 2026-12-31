@@ -59,6 +59,15 @@ window.CONTEUDO = {
     desarmes: 'Desarmes: {v}. Marca à distância.',
   },
 
+  // Cartões do elenco. "id" é o nome no jogo; "foto" é o caminho da imagem ou vazio.
+  camisas: [
+    { numero: 3, nome: 'Doribull', id: 'Doribull', funcao: 'Volante', foto: 'img/jogador-doribull.webp' },
+    { numero: 7, nome: 'Vergara', id: 'vergarakkj', funcao: 'Volante', foto: 'img/jogador-vergara.webp' },
+    { numero: 9, nome: 'Cabral', id: 'SLZ_SHOTOR9', funcao: 'Centroavante', foto: 'img/jogador-cabral.webp' },
+    { numero: 10, nome: 'João Marcelo', id: 'Jmpsimas_11', funcao: 'Meia armador', foto: 'img/jogador-joao.webp' },
+    { numero: 11, nome: 'Tadashi', id: 'zTadashi6453', funcao: 'Atacante (ala)', foto: 'img/jogador-tadashi.webp' },
+  ],
+
   // Resenha da última noite: o site escolhe uma frase de cada lista e troca a cada 5 horas.
   // {nome} é o jogador, {v} o número dele, {jogos} os jogos dele na noite, {placar} e {adv} o jogo.
   resenha: {

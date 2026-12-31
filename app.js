@@ -159,6 +159,31 @@ function ranking() {
 $('metricas').onclick = e => { const b = e.target.closest('button'); if (b) { campo = b.dataset.k; ranking(); } };
 ranking();
 
+/* Cartões por camisa */
+{
+  const camisas = CONTEUDO.camisas.filter(c => ELENCO.some(j => j.nome === c.id));
+  const mostrar = i => {
+    const c = camisas[i], j = ELENCO.find(x => x.nome === c.id);
+    [...$('camisas').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+    $('camisa').innerHTML = `<div class="camisa">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nome)} com a camisa do Dorgus FC" loading="lazy">` : `<span class="numerao num" aria-hidden="true">${c.numero}</span>`}<div><p>${esc(c.funcao)}</p><h3>${esc(c.nome)}</h3><p>Camisa ${c.numero}${c.nome === c.id ? '' : `, no jogo ${esc(c.id)}`}</p><dl>${['jogos', 'gols', 'assist', 'nota', 'passes', 'desarmes'].map(k => `<div><dt>${CAMPOS[k]}</dt><dd class="num">${valor(j, k)}</dd></div>`).join('')}</dl></div></div>`;
+  };
+  $('camisas').innerHTML = camisas.map((c, i) => `<button type="button" data-i="${i}">${c.numero} ${esc(c.nome)}</button>`).join('');
+  $('camisas').onclick = e => { const b = e.target.closest('button'); if (b) mostrar(Number(b.dataset.i)); };
+  if (camisas.length) mostrar(0);
+}
+
+/* Tabela de números */
+{
+  const colunas = [['geral', 'Geral'], ['jogos', 'Jogos'], ['gols', 'Gols'], ['assist', 'Assist.'], ['nota', 'Nota'], ['craque', 'Craque'], ['vit', 'Vitórias'], ['passes', 'Passes'], ['final', 'Finaliz.'], ['desarmes', 'Desarmes']];
+  let ordem = 'jogos';
+  const tabela = () => {
+    $('numeros').tHead.innerHTML = `<tr><th scope="col">Jogador</th>${colunas.map(([k, t]) => `<th scope="col"${k === ordem ? ' aria-sort="descending"' : ''}><button type="button" data-k="${k}">${t}</button></th>`).join('')}</tr>`;
+    $('numeros').tBodies[0].innerHTML = [...ELENCO].sort((a, b) => b[ordem] - a[ordem] || b.jogos - a.jogos).map(j => `<tr><th scope="row">${esc(j.nome)}<small>${j.pos}</small></th>${colunas.map(([k]) => `<td class="num">${valor(j, k)}</td>`).join('')}</tr>`).join('');
+  };
+  $('numeros').tHead.onclick = e => { const b = e.target.closest('button'); if (b) { ordem = b.dataset.k; tabela(); $('numeros').tHead.querySelector(`[data-k="${ordem}"]`).focus(); } };
+  tabela();
+}
+
 /* Pódio e comparação */
 const regularesPorNota = ELENCO.filter(j => j.jogos >= 10)
   .sort((a, b) => b.nota - a.nota || b.jogos - a.jogos || a.nome.localeCompare(b.nome, 'pt-BR'));
