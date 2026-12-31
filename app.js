@@ -16,10 +16,11 @@ const resultado = { V: 'Vitória', E: 'Empate', D: 'Derrota' };
 {
   const p = P[0], m = p.jog[0];
   const feito = m ? [m[2] && plural(m[2], 'gol', 'gols'), m[3] && plural(m[3], 'assistência', 'assistências')].filter(Boolean).join(', ') : '';
-  $('ultimo').innerHTML = `<p>Último jogo · ${esc(p.tipo)} · ${quando(p.quando)}</p>
+  $('ultimo').innerHTML = `<div class="placar-cab"><b>Último jogo</b><span>${esc(p.tipo)} · ${quando(p.quando)}</span></div>
     <div class="duelo"><div><img src="img/brasao.png" alt=""><b>Dorgus FC</b></div><div><div class="num">${p.gp} × ${p.gc}</div><strong>${resultado[res(p)]}</strong></div>
     <div><i aria-hidden="true">${esc([...p.adv][0].toUpperCase())}</i><b>${esc(p.adv)}</b></div></div>
-    ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}`;
+    ${m ? `<p>Destaque: ${esc(m[0])}, nota ${virgula(m[1])}${feito ? ` (${feito})` : ''}</p>` : ''}
+    <button type="button" class="ver-partida" data-i="0">Ver estatísticas da partida <span aria-hidden="true">→</span></button>`;
 }
 
 /* Campanha e líderes */
@@ -67,9 +68,25 @@ $('legenda-amistoso').hidden = !ultimos.some(p => p.tipo === 'Amistoso');
 
 /* Lista de jogos */
 const NOMES = ['Finalizações', 'Passes certos', 'Precisão de passe', 'Desarmes'];
+function sumula(p) {
+  const estatisticas = p.stats.map(([clube, rival], i) => {
+    const unidade = i === 2 ? '%' : '';
+    const total = clube + rival;
+    return `<li><div><b>${clube}${unidade}</b><span>${NOMES[i]}</span><b>${rival}${unidade}</b></div>
+      <div class="faixa-stat" aria-hidden="true"><i style="width:${total ? 100 * clube / total : 0}%"></i><i style="width:${total ? 100 * rival / total : 0}%"></i></div></li>`;
+  }).join('');
+  const jogadores = p.jog.map(([nome, nota, gols, assist, craque]) => `<tr>
+    <th scope="row">${esc(nome)}${craque ? '<small>Craque do jogo</small>' : ''}</th>
+    <td>${gols}</td><td>${assist}</td><td><b>${virgula(nota)}</b></td></tr>`).join('');
+  return `<div class="det sumula"><div class="sumula-cab">
+    <div><small>${esc(p.tipo)} · ${quando(p.quando)}</small><h3>Dorgus FC × ${esc(p.adv)}</h3></div>
+    <div class="sumula-placar"><strong>${p.gp} × ${p.gc}</strong><span>${resultado[res(p)]}</span></div></div>
+    <section><h4>Estatísticas da partida</h4><p class="equipes-stat"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p><ul class="stats-jogo">${estatisticas}</ul></section>
+    <section><h4>Atuações do Dorgus</h4><table class="notas-jogo"><thead><tr><th>Jogador</th><th>Gols</th><th><abbr title="Assistências" aria-label="Assistências">Ast.</abbr></th><th>Nota</th></tr></thead>
+    <tbody>${jogadores}</tbody></table></section></div>`;
+}
 $('lista').innerHTML = P.map((p, i) => `<details class="jogo" id="jogo-${i}" data-t="${p.tipo}"><summary><span class="r ${res(p)}">${res(p)}</span><span class="num">${p.gp} × ${p.gc}</span><b>${esc(p.adv)}</b><small>${p.tipo}, ${quando(p.quando)}</small></summary>
-  <div class="det"><div class="comp"><p class="cab"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p>${p.stats.map(([a, b], k) => { const s = k === 2 ? '%' : ''; return `<section><p><b>${a + s}</b>${NOMES[k]}<b>${b + s}</b></p><div><i style="flex:${a}"></i><i style="flex:${b}"></i></div></section>`; }).join('')}</div>
-  <ul class="atu">${p.jog.map(([n, r, g, a, c]) => `<li><span class="num">${virgula(r)}</span><span><b>${esc(n)}</b><small>${[g && plural(g, 'gol', 'gols'), a && plural(a, 'assistência', 'assistências'), c && 'craque do jogo'].filter(Boolean).join(', ') || 'Sem gol ou assistência'}</small></span></li>`).join('')}</ul></div></details>`).join('');
+  ${sumula(p)}</details>`).join('');
 const amistosos = P.filter(p => p.tipo === 'Amistoso').length;
 const cobertura = `${P.length - amistosos} de ${T.jogos} jogos oficiais e ${plural(amistosos, 'amistoso', 'amistosos')} no histórico.`;
 $('cobertura').textContent = cobertura;
@@ -101,6 +118,7 @@ function abrirJogo(e) {
 }
 $('graf').onclick = abrirJogo;
 $('forma').onclick = abrirJogo;
+$('ultimo').onclick = abrirJogo;
 lista();
 
 /* Elenco */
