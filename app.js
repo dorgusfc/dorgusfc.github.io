@@ -32,12 +32,33 @@ if (Date.now() / 1000 - D.atualizado > 24 * 60 * 60) {
 }
 const mediaGols = gols => T.jogos ? (gols / T.jogos).toFixed(2).replace('.', ',') : '—';
 const aproveitamento = T.jogos ? virgula(100 * (3 * T.v + T.e) / (3 * T.jogos)) + '%' : '—';
-$('totais').innerHTML = `<div class="ved"><div><b class="num">${T.v}</b><span>vitórias</span></div><div><b class="num">${T.e}</b><span>empates</span></div><div><b class="num">${T.d}</b><span>derrotas</span></div></div>
+// O leitor de tela lê sempre o valor final; só o número visível é animado.
+const contador = n => `<span class="sr">${n}</span><span aria-hidden="true" data-conta="${n}">${n}</span>`;
+$('totais').innerHTML = `<div class="ved"><div><b class="num">${contador(T.v)}</b><span>vitórias</span></div><div><b class="num">${T.e}</b><span>empates</span></div><div><b class="num">${T.d}</b><span>derrotas</span></div></div>
   <div class="barra" aria-hidden="true"><i style="flex:${T.v};background:var(--v)"></i><i style="flex:${T.e};background:var(--e)"></i><i style="flex:${T.d};background:var(--d)"></i></div>
   <dl class="nums">${[
-    ['Jogos', T.jogos], ['Aproveitamento', aproveitamento], ['Saldo de gols', (T.gp > T.gc ? '+' : '') + (T.gp - T.gc)], ['Skill rating', T.sr],
-    ['Gols marcados', T.gp], ['Gols sofridos', T.gc], ['Marcados por jogo', mediaGols(T.gp)], ['Sofridos por jogo', mediaGols(T.gc)]
+    ['Jogos', contador(T.jogos)], ['Aproveitamento', aproveitamento], ['Saldo de gols', (T.gp > T.gc ? '+' : '') + (T.gp - T.gc)], ['Skill rating', T.sr],
+    ['Gols marcados', contador(T.gp)], ['Gols sofridos', T.gc], ['Marcados por jogo', mediaGols(T.gp)], ['Sofridos por jogo', mediaGols(T.gc)]
   ].map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join('')}</dl>`;
+// Sobem de zero até o valor exato, uma única vez, quando a campanha aparece na tela.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const numeros = [...$('totais').querySelectorAll('[data-conta]')];
+  const mostrar = parte => numeros.forEach(e => { e.textContent = Math.round(e.dataset.conta * parte); });
+  mostrar(0);
+  const olho = new IntersectionObserver(([secao]) => {
+    if (!secao.isIntersecting) return;
+    olho.disconnect();
+    let inicio;
+    const passo = agora => {
+      inicio ??= agora;
+      const feito = Math.min((agora - inicio) / 900, 1);
+      mostrar(1 - (1 - feito) ** 3);
+      if (feito < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }, { threshold: .25 });
+  olho.observe($('totais'));
+}
 const ultimos = P.slice(0, 5);
 $('serie').textContent = `Últimos ${plural(ultimos.length, 'jogo registrado', 'jogos registrados')}`;
 $('forma').innerHTML = ultimos.map((p, i) => {
@@ -68,9 +89,25 @@ $('legenda-amistoso').hidden = !ultimos.some(p => p.tipo === 'Amistoso');
 
 /* Lista de jogos */
 const NOMES = ['Finalizações', 'Passes certos', 'Precisão de passe', 'Desarmes'];
+function sumula(p) {
+  const estatisticas = p.stats.map(([clube, rival], i) => {
+    const unidade = i === 2 ? '%' : '';
+    const total = clube + rival;
+    return `<li><div><b>${clube}${unidade}</b><span>${NOMES[i]}</span><b>${rival}${unidade}</b></div>
+      <div class="faixa-stat" aria-hidden="true"><i style="width:${total ? 100 * clube / total : 0}%"></i><i style="width:${total ? 100 * rival / total : 0}%"></i></div></li>`;
+  }).join('');
+  const jogadores = p.jog.map(([nome, nota, gols, assist, craque]) => `<tr>
+    <th scope="row">${esc(nome)}${craque ? '<small>Craque do jogo</small>' : ''}</th>
+    <td>${gols}</td><td>${assist}</td><td><b>${virgula(nota)}</b></td></tr>`).join('');
+  return `<div class="det sumula"><div class="sumula-cab">
+    <div><small>${esc(p.tipo)} · ${quando(p.quando)}</small><h3>Dorgus FC × ${esc(p.adv)}</h3></div>
+    <div class="sumula-placar"><strong>${p.gp} × ${p.gc}</strong><span>${resultado[res(p)]}</span></div></div>
+    <section><h4>Estatísticas da partida</h4><p class="equipes-stat"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p><ul class="stats-jogo">${estatisticas}</ul></section>
+    <section><h4>Atuações do Dorgus</h4><table class="notas-jogo"><thead><tr><th>Jogador</th><th>Gols</th><th><abbr title="Assistências" aria-label="Assistências">Ast.</abbr></th><th>Nota</th></tr></thead>
+    <tbody>${jogadores}</tbody></table></section></div>`;
+}
 $('lista').innerHTML = P.map((p, i) => `<details class="jogo" id="jogo-${i}" data-t="${p.tipo}"><summary><span class="r ${res(p)}">${res(p)}</span><span class="num">${p.gp} × ${p.gc}</span><b>${esc(p.adv)}</b><small>${p.tipo}, ${quando(p.quando)}</small></summary>
-  <div class="det"><div class="comp"><p class="cab"><b>Dorgus FC</b><b>${esc(p.adv)}</b></p>${p.stats.map(([a, b], k) => { const s = k === 2 ? '%' : ''; return `<section><p><b>${a + s}</b>${NOMES[k]}<b>${b + s}</b></p><div><i style="flex:${a}"></i><i style="flex:${b}"></i></div></section>`; }).join('')}</div>
-  <ul class="atu">${p.jog.map(([n, r, g, a, c]) => `<li><span class="num">${virgula(r)}</span><span><b>${esc(n)}</b><small>${[g && plural(g, 'gol', 'gols'), a && plural(a, 'assistência', 'assistências'), c && 'craque do jogo'].filter(Boolean).join(', ') || 'Sem gol ou assistência'}</small></span></li>`).join('')}</ul></div></details>`).join('');
+  ${sumula(p)}</details>`).join('');
 const amistosos = P.filter(p => p.tipo === 'Amistoso').length;
 const cobertura = `${P.length - amistosos} de ${T.jogos} jogos oficiais e ${plural(amistosos, 'amistoso', 'amistosos')} no histórico.`;
 $('cobertura').textContent = cobertura;
@@ -103,15 +140,6 @@ function abrirJogo(e) {
 $('graf').onclick = abrirJogo;
 $('forma').onclick = abrirJogo;
 $('ultimo').onclick = abrirJogo;
-// No celular o placar vem antes das redes. Mover o elemento, e não só o visual, mantém a ordem do Tab.
-const celular = matchMedia('(max-width:760px)');
-function ordenarPlacar() {
-  const placar = $('ultimo'), foco = placar.contains(document.activeElement) ? document.activeElement : null;
-  $('apresentacao')[celular.matches ? 'before' : 'after'](placar);
-  foco?.focus({ preventScroll: true });
-}
-celular.addEventListener('change', ordenarPlacar);
-ordenarPlacar();
 lista();
 
 /* Elenco */
