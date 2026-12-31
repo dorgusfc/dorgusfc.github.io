@@ -58,4 +58,17 @@ window.CONTEUDO = {
     final: '{v} dos chutes no alvo. A torcida se abaixa.',
     desarmes: 'Desarmes: {v}. Marca à distância.',
   },
+
+  // Resenha da última noite: o site escolhe uma frase de cada lista e troca a cada 5 horas.
+  // {nome} é o jogador, {v} o número dele, {jogos} os jogos dele na noite, {placar} e {adv} o jogo.
+  resenha: {
+    noiteBoa: ['Noite boa. Podem se achar até o próximo jogo.', 'Ganharam mais do que perderam. Alguém chame a imprensa.'],
+    noiteRuim: ['Noite para apagar do histórico. Pena que o site não apaga.', 'O time entrou em campo. Essa é a parte positiva.'],
+    melhor: ['Nota {v}. Carregou o time e ainda vai cobrar o frete.', 'Nota {v}. Jogou como se alguém estivesse pagando.'],
+    pior: ['Nota {v}. A comissão técnica quer uma palavrinha.', 'Nota {v}. Esteve em campo, segundo testemunhas.'],
+    artilheiro: ['{v} gols em {jogos} jogos. O resto do time só assistiu.', '{v} gols. A bola já pede ordem de restrição.'],
+    garcom: ['{v} assistências. Serviu a noite inteira, sem gorjeta.', '{v} assistências. Alguém tinha que trabalhar.'],
+    goleada: ['{placar} no {adv}. Isso não foi jogo, foi abuso.', '{placar} no {adv}. O adversário já mudou de nome.'],
+    vexame: ['{placar} contra {adv}. Não falaremos sobre isso. Mentira, falaremos.', '{placar} contra {adv}. O goleiro pede sigilo.'],
+  },
 };

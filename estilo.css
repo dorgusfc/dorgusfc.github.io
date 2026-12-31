@@ -69,6 +69,12 @@ nav a:first-child{padding-left:0}
 .busca input{display:block;width:100%;margin-top:6px;padding:10px 14px;font:inherit;font-weight:400;color:inherit;border:1px solid #7582a0;background:var(--n2);border-radius:5px}
 #elenco input{color-scheme:light;background:white}
 #encontrados:not(:empty){margin-block:14px}
+#resenha-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+#resenha-lista li{padding:18px;background:var(--n2);border-left:3px solid var(--o);overflow-wrap:anywhere}
+#resenha-lista span{display:block;color:var(--o);font-size:14px;font-weight:600;text-transform:uppercase}
+#resenha-lista strong{display:block;font:italic 700 26px/1.1 var(--t);margin:4px 0 8px}
+#resenha-lista p{color:var(--p)}
+@media(max-width:800px){#resenha-lista{grid-template-columns:1fr}}
 #destaques{background:var(--o);color:var(--tinta)}
 #destaques :focus-visible{outline-color:var(--tinta)}
 .lid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:26px}

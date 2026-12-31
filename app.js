@@ -199,6 +199,41 @@ if (ELENCO.length >= 2) {
   $('comparacao-vazia').hidden = false;
 }
 
+/* Resenha da última noite */
+{
+  // A noite vai do jogo mais recente para trás, até aparecer uma pausa de mais de 2 horas.
+  let fim = 1;
+  while (fim < P.length && P[fim - 1].quando - P[fim].quando <= 2 * 60 * 60) fim++;
+  const noite = P.slice(0, fim), conta = r => noite.filter(p => res(p) === r).length;
+  const frase = (tipo, troca) => {
+    const lista = CONTEUDO.resenha[tipo];
+    return lista[RODADA % lista.length].replace(/\{(\w+)\}/g, (tudo, k) => troca[k] ?? tudo);
+  };
+  const v = conta('V'), d = conta('D');
+  $('resenha-resumo').textContent = `${data(noite[fim - 1].quando)}: ${plural(noite.length, 'jogo', 'jogos')}, ${plural(v, 'vitória', 'vitórias')}, ${plural(conta('E'), 'empate', 'empates')} e ${plural(d, 'derrota', 'derrotas')}. ${frase(v > d ? 'noiteBoa' : 'noiteRuim', {})}`;
+
+  const soma = {};
+  for (const p of noite) for (const [nome, nota, gols, assist] of p.jog) {
+    const x = soma[nome] ??= { nome, jogos: 0, nota: 0, gols: 0, assist: 0 };
+    x.jogos++; x.nota += nota; x.gols += gols; x.assist += assist;
+  }
+  const todos = Object.values(soma);
+  // Para melhor e pior, só quem jogou pelo menos um terço da noite.
+  const porNota = todos.filter(x => x.jogos >= Math.ceil(noite.length / 3)).sort((a, b) => b.nota / b.jogos - a.nota / a.jogos);
+  const maior = k => [...todos].sort((a, b) => b[k] - a[k] || a.jogos - b.jogos)[0];
+  const itens = [];
+  const jogador = (titulo, tipo, x, valorDele) => itens.push([titulo, x.nome, frase(tipo, { nome: x.nome, v: valorDele, jogos: x.jogos })]);
+  if (porNota.length) jogador('Craque da noite', 'melhor', porNota[0], virgula(porNota[0].nota / porNota[0].jogos));
+  if (porNota.length > 1) { const x = porNota[porNota.length - 1]; jogador('Bagre da noite', 'pior', x, virgula(x.nota / x.jogos)); }
+  if (todos.length && maior('gols').gols > 1) jogador('Artilheiro', 'artilheiro', maior('gols'), maior('gols').gols);
+  if (todos.length && maior('assist').assist > 1) jogador('Garçom', 'garcom', maior('assist'), maior('assist').assist);
+  const saldo = [...noite].sort((a, b) => (b.gp - b.gc) - (a.gp - a.gc));
+  const partida = (titulo, tipo, p) => itens.push([titulo, p.adv, frase(tipo, { placar: `${p.gp} × ${p.gc}`, adv: p.adv })]);
+  if (saldo[0].gp - saldo[0].gc >= 3) partida('Passeio', 'goleada', saldo[0]);
+  if (saldo[fim - 1].gc - saldo[fim - 1].gp >= 3) partida('Vexame', 'vexame', saldo[fim - 1]);
+  $('resenha-lista').innerHTML = itens.map(([titulo, quem, texto]) => `<li><span>${titulo}</span><strong>${esc(quem)}</strong><p>${esc(texto)}</p></li>`).join('');
+}
+
 /* Lances */
 {
   const youtube = l => (l.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
