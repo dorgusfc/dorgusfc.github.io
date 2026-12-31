@@ -145,6 +145,8 @@ function buscarJogador() {
   $('encontrados').textContent = !busca ? '' : n ? plural(n, 'jogador encontrado', 'jogadores encontrados') : 'Nenhum jogador encontrado.';
 }
 $('jogador').oninput = buscarJogador;
+// O foco dentro do toque é o que faz o teclado do celular abrir.
+$('ir-busca').onclick = () => { $('jogador').scrollIntoView({ block: 'center' }); $('jogador').focus({ preventScroll: true }); };
 function ranking() {
   const media = campo === 'nota' || TAXA.includes(campo) || POR_JOGO.includes(campo), pouco = j => media && j.jogos < 10;
   const topo = Math.max(...ELENCO.map(j => j[campo])) || 1;
@@ -210,7 +212,9 @@ if (ELENCO.length >= 2) {
     return lista[RODADA % lista.length].replace(/\{(\w+)\}/g, (tudo, k) => troca[k] ?? tudo);
   };
   const v = conta('V'), d = conta('D');
-  $('resenha-resumo').textContent = `${data(noite[fim - 1].quando)}: ${plural(noite.length, 'jogo', 'jogos')}, ${plural(v, 'vitória', 'vitórias')}, ${plural(conta('E'), 'empate', 'empates')} e ${plural(d, 'derrota', 'derrotas')}. ${frase(v > d ? 'noiteBoa' : 'noiteRuim', {})}`;
+  // A noite pode passar da meia-noite: mostra o primeiro e o último jogo com data e hora.
+  const periodo = fim > 1 ? `De ${quando(noite[fim - 1].quando)} a ${quando(noite[0].quando)}` : quando(noite[0].quando);
+  $('resenha-resumo').textContent = `${periodo}: ${plural(noite.length, 'jogo registrado', 'jogos registrados')}, ${plural(v, 'vitória', 'vitórias')}, ${plural(conta('E'), 'empate', 'empates')} e ${plural(d, 'derrota', 'derrotas')}. ${frase(v > d ? 'noiteBoa' : v < d ? 'noiteRuim' : 'noiteIgual', {})}`;
 
   const soma = {};
   for (const p of noite) for (const [nome, nota, gols, assist] of p.jog) {

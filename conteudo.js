@@ -64,6 +64,7 @@ window.CONTEUDO = {
   resenha: {
     noiteBoa: ['Noite boa. Podem se achar até o próximo jogo.', 'Ganharam mais do que perderam. Alguém chame a imprensa.'],
     noiteRuim: ['Noite para apagar do histórico. Pena que o site não apaga.', 'O time entrou em campo. Essa é a parte positiva.'],
+    noiteIgual: ['Ficou no zero a zero moral. Ninguém ri, ninguém chora.', 'Saldo da noite: nem festa, nem velório.'],
     melhor: ['Nota {v}. Carregou o time e ainda vai cobrar o frete.', 'Nota {v}. Jogou como se alguém estivesse pagando.'],
     pior: ['Nota {v}. A comissão técnica quer uma palavrinha.', 'Nota {v}. Esteve em campo, segundo testemunhas.'],
     artilheiro: ['{v} gols em {jogos} jogos. O resto do time só assistiu.', '{v} gols. A bola já pede ordem de restrição.'],
