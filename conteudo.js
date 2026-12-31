@@ -66,7 +66,7 @@ window.CONTEUDO = {
     { numero: 9, nome: 'Cabral', id: 'SLZ_SHOTOR9', funcao: 'Centroavante', foto: 'img/jogador-cabral.webp' },
     { numero: 10, nome: 'João Marcelo', id: 'Jmpsimas_11', funcao: 'Meia armador', foto: 'img/jogador-joao.webp' },
     { numero: 11, nome: 'Tadashi', id: 'zTadashi6453', funcao: 'Atacante (ala)', foto: 'img/jogador-tadashi.webp' },
-    { numero: 17, nome: 'Pedro', id: 'PedroLDS10', funcao: 'Atacante', foto: 'img/jogador-pedro.webp' },
+    { numero: 17, nome: 'Pedro', id: 'PedroLDS10', funcao: 'Atacante', foto: 'img/jogador-pedro-recorte.webp' },
   ],
 
   // Resenha da última noite: o site escolhe uma frase de cada lista e troca a cada 5 horas.
