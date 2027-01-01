@@ -24,7 +24,7 @@
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#lances">Lances</a><a href="#jogar">Jogar</a></div></nav>
+<nav aria-label="Seções"><div class="w"><a href="#topo" aria-label="Início"><img src="img/brasao.png" alt=""></a><a href="#campanha">Resumo</a><a href="#jogos">Jogos</a><a href="#elenco">Elenco</a><a href="#lances">Lances</a><a href="#retro">Anos</a><a href="#jogar">Jogar</a></div></nav>
 <main id="conteudo" tabindex="-1">
 <header id="topo">
 <img class="hero" width="1774" height="887" src="img/banner.jpg" alt="Quatro jogadores do Dorgus FC no estádio, com a bandeira do clube ao fundo">
@@ -46,6 +46,16 @@
 <section class="sec" id="resenha"><div class="w">
 <h2>Resenha da última noite</h2><p class="sub" id="resenha-resumo"></p>
 <ul id="resenha-lista"></ul>
+</div></section>
+
+<section class="sec" id="retro"><div class="w">
+<h2>Retrospectiva</h2><p class="sub">Escolha o ano, dê seu palpite e descubra quem mandou bem. E quem só estava lá.</p>
+<div class="chips" id="retro-anos" role="group" aria-label="Escolher o ano"></div>
+<div id="retro-resumo"></div>
+<ol id="retro-cartas"></ol>
+<p id="retro-placar" role="status"></p>
+<div class="chips" id="retro-acoes"><button type="button" id="retro-tudo">Mostrar todas as respostas</button><button type="button" id="retro-refazer">Jogar de novo</button><button type="button" id="retro-enviar">Mandar no grupo</button></div>
+<div id="retro-jogos"></div>
 </div></section>
 
 <section class="sec" id="destaques"><div class="w"><h2>Quem está decidindo</h2>
@@ -126,4 +136,6 @@
 <script src="dados/clube.js"></script>
 <script src="conteudo.js"></script>
 <script src="app.js"></script>
+<script src="anos.js"></script>
+<script src="retro.js"></script>
 </body></html>

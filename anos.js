@@ -1,0 +1,5 @@
+/* Números do clube fechados no fim de cada ano: são os acumulados do FC 27 naquele momento.
+   O ano seguinte é calculado pelo que passar disso. Não edite os números. */
+window.ANOS = {
+  2026: {"fechado": 1798758408, "totais": {"v": 98, "e": 16, "d": 86, "jogos": 200, "gp": 529, "gc": 485, "sr": 1738}, "elenco": [{"nome": "PedroLDS10", "jogos": 22, "gols": 23, "assist": 7, "nota": 7.4, "craque": 1, "final": 45, "desarmes": 28}, {"nome": "zTadashi6453", "jogos": 79, "gols": 62, "assist": 75, "nota": 8.0, "craque": 11, "final": 45, "desarmes": 106}, {"nome": "vergarakkj", "jogos": 107, "gols": 85, "assist": 33, "nota": 7.4, "craque": 21, "final": 49, "desarmes": 121}, {"nome": "Doribull", "jogos": 145, "gols": 13, "assist": 16, "nota": 7.2, "craque": 8, "final": 25, "desarmes": 226}, {"nome": "SLZ_SHOTOR9", "jogos": 139, "gols": 162, "assist": 79, "nota": 7.7, "craque": 30, "final": 32, "desarmes": 123}, {"nome": "DL23CM", "jogos": 16, "gols": 8, "assist": 5, "nota": 6.9, "craque": 1, "final": 34, "desarmes": 14}, {"nome": "Jmpsimas_11", "jogos": 162, "gols": 79, "assist": 130, "nota": 7.4, "craque": 13, "final": 33, "desarmes": 166}]},
+};

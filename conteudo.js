@@ -69,6 +69,26 @@ window.CONTEUDO = {
     { numero: 17, nome: 'Pedro', id: 'PedroLDS10', funcao: 'Atacante', foto: 'img/jogador-pedro-final.webp' },
   ],
 
+  // Retrospectiva por ano. {nome} é o jogador, {v} o número dele, {adv} o adversário e {ano} o ano.
+  retro: {
+    campanhaBoa: ['{v} e {d}. Deu positivo, e ninguém estava esperando.', 'Mais ganhou que perdeu. Guardem esse print, pode não repetir.'],
+    campanhaRuim: ['{d}. A diretoria prefere chamar de aprendizado.', '{gc}. A defesa é um conceito, não uma prática.'],
+    artilheiro: ['{v}. Fominha com estatística para se defender.', '{v}. Passou a bola uma vez, sem querer.'],
+    garcom: ['{v}. Serviu o ano inteiro e não viu um centavo.', '{v}. Os gols dos outros têm dono, e não é o artilheiro.'],
+    craque: ['Craque do jogo {v}. Já pediu aumento e camisa autografada por ele mesmo.', 'O melhor em campo {v}. Humildade não entrou na conta.'],
+    jogos: ['{v}. A família mandou um abraço.', '{v}. O sol é só uma lenda para essa pessoa.'],
+    nota: ['{v}. A média da sala inteira sobe quando entra.', '{v}. Joga bem e ainda faz questão de lembrar.'],
+    torto: ['{v}. Os pombos do estádio pedem proteção.', 'Só {v}. A trave nem se sente ameaçada.'],
+    ladrao: ['{v}. Se fosse na rua, dava boletim.', '{v}. Não deixa nem o companheiro ficar com a bola.'],
+    goleada: ['O {adv} entrou para jogar e saiu para pensar na vida.', 'Passeio. O {adv} ainda procura a bola.'],
+    vexame: ['Contra o {adv}. Vamos fingir que caiu a conexão.', 'O {adv} mandou agradecer pela colaboração.'],
+    acertou: ['Acertou. Milagre.', 'Na mosca. Coisa que o ataque nem sempre faz.'],
+    errou: ['Errou feio.', 'Palpite de quem só olha o próprio número.'],
+    fimBom: ['{v} acertos. Você acompanha o clube mais do que devia.', '{v}. Ou é o analista, ou trapaceou.'],
+    fimRuim: ['{v} acertos. Você joga neste time mesmo?', '{v}. Nem o goleiro adversário conhece tão pouco.'],
+    vazio: ['{ano} ainda está zerado. Aproveitem, é o único momento sem derrota.', 'Nenhum jogo em {ano} até agora. O melhor começo da história do clube.'],
+  },
+
   // Resenha da última noite: o site escolhe uma frase de cada lista e troca a cada 5 horas.
   // {nome} é o jogador, {v} o número dele, {jogos} os jogos dele na noite, {placar} e {adv} o jogo.
   resenha: {
