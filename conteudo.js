@@ -89,12 +89,6 @@ window.CONTEUDO = {
     vazio: ['{ano} ainda está zerado. Aproveitem, é o único momento sem derrota.', 'Nenhum jogo em {ano} até agora. O melhor começo da história do clube.'],
   },
 
-  // Narração da jogada animada: as seis primeiras na ordem dos toques; "gol" alterna.
-  jogada: {
-    lances: ['Doribull sai jogando. Milagre: sem falta.', 'Vergara recebe e finge que já sabia o que fazer.', 'Pedro domina. A torcida prende a respiração.', 'Tadashi carrega. Alguém avisa que pode soltar.', 'João Marcelo levanta a cabeça. O garçom está servindo.', 'Cabral na cara do gol. Reza, torcida.'],
-    gol: ['GOL do Cabral. Seis jogadores e só um vai lembrar de quem foi o passe.', 'É gol! Printem, que isso é raro ensaiado assim.'],
-  },
-
   // Resenha da última noite: o site escolhe uma frase de cada lista e troca a cada 5 horas.
   // {nome} é o jogador, {v} o número dele, {jogos} os jogos dele na noite, {placar} e {adv} o jogo.
   resenha: {

@@ -328,31 +328,6 @@ if (ELENCO.length >= 2) {
   $('resenha-lista').innerHTML = itens.map(([titulo, quem, texto]) => `<li><span>${titulo}</span><strong>${esc(quem)}</strong><p>${esc(texto)}</p></li>`).join('');
 }
 
-/* Lances */
-{
-  const youtube = l => (l.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1];
-  const lances = CONTEUDO.lances.filter(l => /^https:\/\//.test(l.link));
-  $('videos').innerHTML = lances.length
-    ? `<ul class="videos">${lances.map(l => {
-        const id = youtube(l.link);
-        return `<li><a href="${esc(l.link)}" target="_blank" rel="noopener"${id ? ` data-yt="${id}"` : ''}><span class="tela"${id ? ` style="background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)"` : ''}><i aria-hidden="true"></i></span><b>${esc(l.titulo)}</b></a><small>${esc(l.jogador || '')}</small></li>`;
-      }).join('')}</ul>`
-    : `<div class="vazio"><span class="tela"><i aria-hidden="true"></i></span><div><b>O primeiro lance entra em breve</b><p>Enquanto isso, a resenha continua no TikTok e no YouTube.</p><div class="redes"><a class="btn" href="https://www.tiktok.com/@dorgusfc">TikTok</a><a class="btn" href="https://www.youtube.com/@dorgusfc">YouTube</a></div></div></div>`;
-  // Vídeo do YouTube toca na própria página; os outros abrem no aplicativo deles.
-  $('videos').onclick = e => {
-    const a = e.target.closest('[data-yt]');
-    if (!a) return;
-    e.preventDefault();
-    const f = document.createElement('iframe');
-    f.className = 'tela';
-    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1`;
-    f.title = a.textContent;
-    f.allow = 'autoplay; fullscreen';
-    a.querySelector('.tela').replaceWith(f);
-    a.removeAttribute('data-yt');
-  };
-}
-
 /* Ficha de quem quer jogar */
 $('ficha').onsubmit = e => {
   e.preventDefault();

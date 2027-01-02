@@ -296,9 +296,3 @@ nav a[aria-current]{color:var(--o);box-shadow:inset 0 -3px var(--o)}
   @keyframes entra-campo{from{opacity:0;translate:0 60px;scale:.85}to{opacity:1;translate:0 0;scale:1}}
   @keyframes respira{50%{transform:scale(1.012,1.025)}}
 }
-/* Jogada animada */
-#jogada-bloco{margin:22px 0 28px}
-#campo{display:block;width:100%;aspect-ratio:1000/420;border:4px solid var(--o);background:var(--n2)}
-#narra{min-height:3.2em;margin-top:10px;font:italic 700 22px/1.25 var(--t)}
-.jogada-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.jogada-pe p{opacity:.75;font-size:15px}
-@media(max-width:600px){#campo{aspect-ratio:520/420}}
