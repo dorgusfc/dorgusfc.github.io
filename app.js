@@ -209,6 +209,32 @@ ranking();
   $('camisas').innerHTML = camisas.map((c, i) => `<button type="button" data-i="${i}">${c.numero} ${esc(c.nome)}</button>`).join('');
   $('camisas').onclick = e => { const b = e.target.closest('button'); if (b) mostrar(Number(b.dataset.i)); };
   if (camisas.length) mostrar(0);
+
+  /* Time em campo: entra um por um, respira e acompanha o ponteiro. */
+  const time = $('time'), comFoto = camisas.map((c, i) => [c, i]).filter(([c]) => c.foto);
+  time.innerHTML = comFoto.map(([c, i], n) => `<button type="button" data-i="${i}" style="--i:${n}" aria-label="${c.numero}, ${esc(c.nome)}: ver ficha"><span class="corpo"><img src="${esc(c.foto)}" alt="" loading="lazy"></span><span class="placa" aria-hidden="true"><b class="num">${c.numero}</b>${esc(c.nome)}</span></button>`).join('');
+  time.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    mostrar(Number(b.dataset.i));
+    $('camisa').scrollIntoView({ block: 'nearest' });
+  };
+  const entrar = () => { time.classList.remove('entrou'); void time.offsetWidth; time.classList.add('entrou'); };
+  $('entrar-de-novo').onclick = entrar;
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (parado || !('IntersectionObserver' in window)) $('entrar-de-novo').hidden = true;
+  else {
+    time.classList.add('espera');
+    const olho = new IntersectionObserver(([s]) => { if (s.isIntersecting) { olho.disconnect(); entrar(); } }, { threshold: .35 });
+    olho.observe(time);
+    // Profundidade: cada jogador anda um pouco diferente conforme o mouse passa.
+    time.onpointermove = e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = time.getBoundingClientRect();
+      time.style.setProperty('--x', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    };
+    time.onpointerleave = () => time.style.setProperty('--x', 0);
+  }
 }
 
 /* Tabela de números */
